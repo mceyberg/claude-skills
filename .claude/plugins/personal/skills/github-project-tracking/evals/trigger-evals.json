@@ -1,0 +1,82 @@
+[
+  {
+    "query": "the board for our api-gateway repo is a mess — half the issues have no milestone and i can't tell which epic the rate-limiter work rolls up to. can you go through and set the fields properly",
+    "should_trigger": true
+  },
+  {
+    "query": "we just wrapped sprint planning. i've got a doc with 6 features we agreed on for Q1 — turn it into epics and stories on the github project so people can pick them up",
+    "should_trigger": true
+  },
+  {
+    "query": "my ROADMAP.md keeps drifting from what's actually merged and updating it is its own chore. i want to stop hand-maintaining it and move status into issues",
+    "should_trigger": true
+  },
+  {
+    "query": "close out #212 — the flaky-test fix landed on main this morning. make sure the issue body has a command someone can run to confirm it's actually fixed",
+    "should_trigger": true
+  },
+  {
+    "query": "great, that plan works. before you start writing code, get the phases onto the project board as sub-issues",
+    "should_trigger": true
+  },
+  {
+    "query": "the search-indexing work can't start until the schema-migration epic is done. is there a way to make github track that dependency instead of me keeping it in a google doc",
+    "should_trigger": true
+  },
+  {
+    "query": "i'm about to add a status section to the README covering what's done and what's left for the v2 migration",
+    "should_trigger": true
+  },
+  {
+    "query": "decompose #45 — it's the whole 'offline mode' epic — into the actual units of work and link them back to it as sub-issues",
+    "should_trigger": true
+  },
+  {
+    "query": "before you open that issue for the caching bug, look at how the other bugs on our board are labelled and structured so it isn't the odd one out",
+    "should_trigger": true
+  },
+  {
+    "query": "three people ask me 'what's the status of billing' every week. i want one place that answers that without somebody hand-updating a spreadsheet",
+    "should_trigger": true
+  },
+  {
+    "query": "migrate docs/backlog.md into github issues — it's about 30 items, grouped under a few headings",
+    "should_trigger": true
+  },
+  {
+    "query": "add a todo list to this session so we don't lose track of the steps in this refactor",
+    "should_trigger": false
+  },
+  {
+    "query": "write me a standup update — what i did yesterday, what's planned today, any blockers",
+    "should_trigger": false
+  },
+  {
+    "query": "create a pull request for this branch and put 'closes #88' in the description",
+    "should_trigger": false
+  },
+  {
+    "query": "i need a burndown chart for the current sprint to show in the retro",
+    "should_trigger": false
+  },
+  {
+    "query": "draft the quarterly planning doc for next quarter — goals, themes, a rough timeline",
+    "should_trigger": false
+  },
+  {
+    "query": "set up a github actions workflow that runs the test suite on every pull request",
+    "should_trigger": false
+  },
+  {
+    "query": "the issue form in .github/ISSUE_TEMPLATE/bug.yml is out of date — update which fields it asks for and make severity required",
+    "should_trigger": false
+  },
+  {
+    "query": "review PR #301 and tell me whether the db migration in it is safe to merge",
+    "should_trigger": false
+  },
+  {
+    "query": "how do i give a new contractor write access to our github project board without making them a repo admin",
+    "should_trigger": false
+  }
+]
