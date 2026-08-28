@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "personal-skills",
+  "description": "GitHub project tracking and cross-agent messaging skills for Claude Code",
+  "owner": {
+    "name": "Mark Eyberg"
+  },
+  "plugins": [
+    {
+      "name": "personal-skills",
+      "description": "GitHub project tracking and cross-session agent messaging",
+      "source": "./.claude/plugins/personal",
+      "category": "productivity"
+    }
+  ]
+}

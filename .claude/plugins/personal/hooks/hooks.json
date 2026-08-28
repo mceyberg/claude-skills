@@ -1,0 +1,27 @@
+{
+  "description": "Nudge toward tracker ticket population when a plan is finalized",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "ExitPlanMode",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ${CLAUDE_PLUGIN_ROOT}/skills/github-project-tracking/scripts/plan-hook.py",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ${CLAUDE_PLUGIN_ROOT}/skills/github-project-tracking/scripts/plan-hook.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
