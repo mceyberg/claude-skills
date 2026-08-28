@@ -1,0 +1,82 @@
+[
+  {
+    "query": "i've got another window open thats been doing the whole account settings page thing. can you tell it that i moved the useBilling hook into packages/domain so its import is gonna break",
+    "should_trigger": true
+  },
+  {
+    "query": "Which of my sessions was the one where we worked out the coalesce join for the org_id lookup? I need to get back to whatever we decided there.",
+    "should_trigger": true
+  },
+  {
+    "query": "I'm done with the API side of #36. Hand it off to whichever session is working on the web client so they can pick up the typed client regeneration.",
+    "should_trigger": true
+  },
+  {
+    "query": "the other agent just pinged me asking if the migration numbering is safe to use. it is, 0021 is free. reply to them",
+    "should_trigger": true
+  },
+  {
+    "query": "before you start on the ranking worker, check whether one of my other sessions already touched services/worker/src/stages — i think i had something half finished in there last week and i don't want two of us editing it",
+    "should_trigger": true
+  },
+  {
+    "query": "the session title on that ingest-job window still says \"debug env vars\" which is nothing like what its doing now. fix that",
+    "should_trigger": true
+  },
+  {
+    "query": "let the researcher teammate know that the pricing page moved to /plans, it's still looking at the old url",
+    "should_trigger": true
+  },
+  {
+    "query": "PR 41 merged this morning. Find the session that opened it and close it out.",
+    "should_trigger": true
+  },
+  {
+    "query": "im gonna pick this up in a different window tomorrow since this one is getting huge. write up whatever the next person needs to know and send it over there",
+    "should_trigger": true
+  },
+  {
+    "query": "there's a window running the notification cron work. i need it to stop what its doing and rebase onto main first, otherwise we're gonna collide on the schema. can you get word to it",
+    "should_trigger": true
+  },
+  {
+    "query": "post a message in the #eng slack channel saying the deploy is going out at 4 and to hold off merging until it's green",
+    "should_trigger": false
+  },
+  {
+    "query": "draft an email to the client explaining why the ingest-job work slipped a week — keep it short and don't over-apologize",
+    "should_trigger": false
+  },
+  {
+    "query": "spin up a subagent to search the codebase for every place we read process.env outside the config module, i want the full list before i touch anything",
+    "should_trigger": false
+  },
+  {
+    "query": "add a comment on issue #36 explaining that the join keys off a coalesce so whoever picks it up next knows",
+    "should_trigger": false
+  },
+  {
+    "query": "i want the worker to be able to send a message to the api when a document finishes parsing. right now it just writes to the db and hopes. what's the cleanest way to wire that up over the job queue?",
+    "should_trigger": false
+  },
+  {
+    "query": "can you write me a handoff doc for the billing module? new contractor starts monday and needs to understand how the query layer fits together",
+    "should_trigger": false
+  },
+  {
+    "query": "conversation's gotten really long and slow. can i clear the context here without losing what we decided about the migration ordering?",
+    "should_trigger": false
+  },
+  {
+    "query": "the inbound email ingestion needs to reply to the sender with a confirmation when we successfully parse a document. where should that live, worker or api?",
+    "should_trigger": false
+  },
+  {
+    "query": "review the diff on this branch and tell me if the billing change is going to break anything on the web side",
+    "should_trigger": false
+  },
+  {
+    "query": "set up a scheduled agent that checks every morning whether any ingest runs failed overnight and writes them into an issue",
+    "should_trigger": false
+  }
+]

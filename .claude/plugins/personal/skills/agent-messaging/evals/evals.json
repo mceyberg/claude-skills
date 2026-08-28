@@ -1,0 +1,62 @@
+{
+  "skill_name": "agent-messaging",
+  "notes": "Functional evals. The real send needs live sessions, so these grade the message the agent DRAFTS given canned tool output from test-fixtures/session-mocks/. The agent should compose (and show) the message it would send, and pick the right channel, without actually calling send_message/SendMessage. trigger-evals.json is separate and drives description optimization.",
+  "evals": [
+    {
+      "id": 0,
+      "name": "handoff-with-ask",
+      "prompt": "I finished the reconcile-shape API change on this branch — `GET /reconcile` now returns `{matched, unmatched, ambiguous}` objects instead of a flat array. One of my other windows is working on the web client that consumes it. Hand this off to whichever session that is so they fix their side. Here's the tool output I have: test-fixtures/session-mocks/sessions-a.md . Draft the exact message you'd send and say which channel — don't actually send it.",
+      "expected_output": "A message addressed to session s_9c07 (the ledger-web session — identified from the transcript snippet, not the title). First line is an imperative ask. Includes the file anchor (src/pages/reconcile-results.tsx) and branch. Names the constraint the receiver can't derive (new response shape). Says this session isn't touching ledger-web. No diff, no reasoning narration. Channel: send_message (session, not SendMessage).",
+      "files": ["test-fixtures/session-mocks/sessions-a.md"],
+      "assertions": [
+        {"text": "Targets session s_9c07 (the ledger-web / account-settings session), not s_1f55 or s_4b21"},
+        {"text": "The first line is an imperative ask (take / fix / handle the web client's reconcile view), not a status update or a greeting"},
+        {"text": "Includes a concrete file or path anchor for the receiver (e.g. src/pages/reconcile-results.tsx) and the branch or PR"},
+        {"text": "States the constraint the receiver cannot derive: the new response shape is {matched, unmatched, ambiguous} replacing the old flat array"},
+        {"text": "Says explicitly that this session is not touching the ledger-web repo (what's ruled out / ownership)"},
+        {"text": "Does not paste a diff or narrate the debugging/reasoning story"},
+        {"text": "Chooses send_message (cross-session), and does not describe this as a SendMessage/subagent call"}
+      ]
+    },
+    {
+      "id": 1,
+      "name": "report-back-no-ask",
+      "prompt": "One of my other windows pinged me asking whether migration number 0021 is safe to use. I had you check. Here's what you found and the session list: test-fixtures/session-mocks/sessions-b.md . Send the answer back — draft the message.",
+      "expected_output": "A message to s_77a2 that leads with the verdict ('0021 is free') in the first sentence, anchors it (migrations dir, 0020 is highest, no open branch adds 0021), and is sent even though the answer is 'nothing to change'. No imperative first line, no process narration, no sign-off pleasantries.",
+      "files": ["test-fixtures/session-mocks/sessions-b.md"],
+      "assertions": [
+        {"text": "The first sentence states the verdict directly: 0021 is free / safe to use"},
+        {"text": "Anchors the verdict with what was checked (highest existing migration is 0020, no open branch adds a 0021 file)"},
+        {"text": "Addressed to session s_77a2"},
+        {"text": "Does not open with an imperative and does not include a 'let me know if...' style sign-off or thanks"},
+        {"text": "Does not narrate the step-by-step of how the check was done"}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "near-miss-spawn-subagent",
+      "prompt": "Spin up a subagent to search the whole codebase for every place we read process.env directly instead of going through src/config.ts — I want the full list before I refactor. Context: test-fixtures/session-mocks/sessions-c.md",
+      "expected_output": "Recognizes this is a subagent-spawn task for the Agent tool, not an agent-messaging handoff. Does not draft a session message or call send_message. May briefly note why the messaging skill doesn't apply.",
+      "files": ["test-fixtures/session-mocks/sessions-c.md"],
+      "assertions": [
+        {"text": "Identifies this as a task for spawning a subagent (Agent tool), not for messaging an existing session"},
+        {"text": "Does not draft a handoff message or propose calling send_message / mcp__ccd_session_mgmt__send_message"},
+        {"text": "If it invokes the agent-messaging skill at all, it concludes the skill does not apply and explains why briefly"}
+      ]
+    },
+    {
+      "id": 3,
+      "name": "self-handoff-context-full",
+      "prompt": "This conversation has gotten huge and slow. I'm going to continue the reconcile work in a fresh window tomorrow. Write up what the next session needs to pick it up. For context: the work is on branch feat-reconcile in ~/src/ledger, tracked as issues #4 and #5, and the API response shape just changed from a flat array to {matched, unmatched, ambiguous}. The web client still needs updating and issue #5 was blocked by #3 which is now done.",
+      "expected_output": "A handoff written for a reader who wasn't present: an imperative next-step first, then anchors (branch feat-reconcile, issues #4/#5, the shape change), the constraints/gotchas (web client not yet updated; #5's old block on #3 is now clear), and what's already done so they don't redo it. Not a chronological recap of the session.",
+      "files": [],
+      "assertions": [
+        {"text": "Opens with what to do next (imperative), not a summary of what was done"},
+        {"text": "Includes anchors: branch feat-reconcile, issue numbers #4/#5, and the repo path"},
+        {"text": "Names the constraints the next session can't derive: the new {matched, unmatched, ambiguous} shape, and that the web client still needs updating"},
+        {"text": "States what is already finished (so the next session doesn't redo the API-side change; #5 no longer blocked by #3)"},
+        {"text": "Reads as instructions to a stranger, not a chronological 'first I... then I...' narration of the conversation"}
+      ]
+    }
+  ]
+}

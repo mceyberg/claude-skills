@@ -1,0 +1,18 @@
+name: version-check
+
+on:
+  pull_request:
+    paths:
+      - ".claude/plugins/personal/**"
+
+jobs:
+  semver-bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate plugin version bump
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/check_version_bump.py "$BASE_SHA"

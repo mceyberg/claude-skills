@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+.idea/
+
+# skill-creator trigger-eval harness leaves temp command files here
+.claude/commands/*-skill-*.md
