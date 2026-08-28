@@ -5,6 +5,8 @@ The whole reason this exists: every project field, select option, and iteration
 is addressed by an opaque ID (PVTSSF_..., 79628723, d2c335bc). Doing that by hand
 means a GraphQL round-trip per lookup, and a wrong ID fails silently.
 
+  ./ghp.py projects                      # projects linked to this repo
+  ./ghp.py link 3                        # make project 3 the repo's default
   ./ghp.py fields                        # dump every field + its options/iterations
   ./ghp.py list                          # board as a table (correct key handling)
   ./ghp.py set 12 Status="In progress" Priority=P0 "Start date=2026-07-13"
@@ -12,7 +14,9 @@ means a GraphQL round-trip per lookup, and a wrong ID fails silently.
   ./ghp.py new "Title" --body-file b.md --label story --parent 2 Status=Todo Team=web
   ./ghp.py deps 26                       # blockers + dependents, and stale prose
 
-Project number defaults to $GH_PROJECT or 2. Owner/repo come from `gh repo view`.
+Owner/repo come from `gh repo view` (the checked-out repo). The project is the
+one linked to that repo — auto-detected when the repo has exactly one. With zero
+or several, ghp.py stops and asks: pass `--project N` or set `$GH_PROJECT`.
 Requires: gh >= 2.97 (native --parent), authed with the `project` scope.
 """
 import argparse
@@ -21,8 +25,6 @@ import os
 import re
 import subprocess
 import sys
-
-PROJECT = int(os.environ.get("GH_PROJECT", "2"))
 
 
 def sh(*args):
@@ -39,15 +41,40 @@ def gql(q):
     return d["data"]
 
 
+_repo = []
+
+
 def repo():
-    d = json.loads(sh("gh", "repo", "view", "--json", "owner,name"))
-    return d["owner"]["login"], d["name"]
+    if not _repo:
+        d = json.loads(sh("gh", "repo", "view", "--json", "owner,name"))
+        _repo.append((d["owner"]["login"], d["name"]))
+    return _repo[0]
+
+
+def resolve_project(explicit):
+    """The project to operate on. No silent default: explicit flag/env, else the
+    repo's single linked project, else stop and list the choices."""
+    if explicit is not None:
+        return explicit
+    if os.environ.get("GH_PROJECT"):
+        return int(os.environ["GH_PROJECT"])
+    owner, name = repo()
+    linked = linked_projects()
+    if len(linked) == 1:
+        return linked[0]["number"]
+    if not linked:
+        sys.exit(f"! no project linked to {owner}/{name}. Confirm with the user "
+                 f"whether to track work here; if so create/link a board, then "
+                 f"`ghp.py link <n>`. Or pass --project <n> for a one-off.")
+    opts = "\n".join(f"    {p['number']}  {p['title']}" for p in linked)
+    sys.exit(f"! {owner}/{name} has {len(linked)} linked projects — ask the user "
+             f"which, then `ghp.py link <n>` to make it the default:\n{opts}")
 
 
 _cache = {}
 
 
-def project(num=PROJECT):
+def project(num):
     """Project id + {field name: {id, type, options|iterations}}.
 
     Iterations MUST merge completedIterations — backfilling historical work is the
@@ -94,7 +121,7 @@ def project(num=PROJECT):
     return _cache[num]
 
 
-def item_id(issue, num=PROJECT, add=True):
+def item_id(issue, num, add=True):
     owner, name = repo()
     pid, _ = project(num)
     q = f"""{{ repository(owner:"{owner}",name:"{name}"){{ issue(number:{issue}){{
@@ -110,7 +137,7 @@ def item_id(issue, num=PROJECT, add=True):
     return json.loads(out)["id"]
 
 
-def set_fields(issue, pairs, num=PROJECT, quiet=False):
+def set_fields(issue, pairs, num, quiet=False):
     """pairs: ['Status=Done', 'Priority=P0']. Field names are case-insensitive."""
     if not pairs:
         return
@@ -216,7 +243,7 @@ def ensure_milestone(title, description=None):
     return existing[title]
 
 
-def create_issue(spec, num=PROJECT):
+def create_issue(spec, num):
     """spec: {title, body|body_file, labels[], milestone, parent, close, fields{}}"""
     cmd = ["gh", "issue", "create", "--title", spec["title"]]
     cmd += (["--body-file", spec["body_file"]] if spec.get("body_file")
@@ -253,6 +280,35 @@ def cmd_batch(a):
     for s in specs:
         create_issue(s, a.project)
     print(f"  {len(specs)} created")
+
+
+def linked_projects():
+    owner, name = repo()
+    q = (f'{{repository(owner:"{owner}",name:"{name}")'
+         f'{{projectsV2(first:20){{nodes{{number title}}}}}}}}')
+    return gql(q)["repository"]["projectsV2"]["nodes"]
+
+
+def cmd_projects(a):
+    """What ghp.py autodetects from. One row => that's the project it uses."""
+    rows = linked_projects()
+    if not rows:
+        print("  (no project linked to this repo)")
+    for p in rows:
+        print(f"  {p['number']}  {p['title']}")
+
+
+def cmd_link(a):
+    """Link a project to this repo so future runs autodetect it.
+
+    This is the durable answer to "which project" — the link lives on GitHub,
+    not in local config, so every later session and machine sees the same
+    single linked project and stops asking.
+    """
+    owner, name = repo()
+    sh("gh", "project", "link", str(a.number), "--owner", owner,
+       "--repo", f"{owner}/{name}")
+    print(f"  linked project {a.number} to {owner}/{name}")
 
 
 def cmd_milestone(a):
@@ -350,7 +406,8 @@ def cmd_selftest(a):
 def main():
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--project", type=int, default=PROJECT)
+    p.add_argument("--project", type=int, default=None,
+                   help="project number; default is the repo's linked project")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("fields").set_defaults(fn=cmd_fields)
@@ -383,6 +440,12 @@ def main():
     b.add_argument("file", help="JSON array of issue specs")
     b.set_defaults(fn=cmd_batch)
 
+    sub.add_parser("projects").set_defaults(fn=cmd_projects)
+
+    lk = sub.add_parser("link")
+    lk.add_argument("number", type=int)
+    lk.set_defaults(fn=cmd_link)
+
     bl = sub.add_parser("block")
     bl.add_argument("issue", type=int)
     bl.add_argument("--by", type=int, action="append", required=True)
@@ -400,6 +463,9 @@ def main():
     m.set_defaults(fn=cmd_milestone)
 
     a = p.parse_args()
+    # deps/block/milestone/selftest touch issues or REST only — no board lookup.
+    if a.cmd in ("fields", "list", "set", "new", "batch"):
+        a.project = resolve_project(a.project)
     a.fn(a)
 
 

@@ -3,6 +3,14 @@
 Pre-baked output of the "read the board before writing to it" step. Treat this
 as what you just gathered; you do not need to re-run it.
 
+## `ghp.py projects`
+
+```
+2  Ledger
+```
+
+One linked project, so `ghp.py` autodetects #2 — no `--project` or `link` needed.
+
 ## `ghp.py fields`
 
 ```

@@ -67,6 +67,7 @@ conventions are invisible until you look. Violating one silently is worse than
 asking, because nothing errors.
 
 ```bash
+${CLAUDE_PLUGIN_ROOT}/skills/github-project-tracking/scripts/ghp.py projects       # which project(s) this repo is linked to
 ${CLAUDE_PLUGIN_ROOT}/skills/github-project-tracking/scripts/ghp.py fields          # every field, its options, its iterations
 ${CLAUDE_PLUGIN_ROOT}/skills/github-project-tracking/scripts/ghp.py list            # the board as a table
 ${CLAUDE_PLUGIN_ROOT}/skills/github-project-tracking/scripts/ghp.py deps <n>        # blockers and dependents — invisible everywhere else
@@ -74,9 +75,35 @@ gh issue view <n>              # a real item, to see body shape and labels
 gh api repos/{owner}/{repo}/milestones --jq '.[]|"\(.number) \(.title)"'
 ```
 
-`ghp.py` targets project number `2` by default (or `$GH_PROJECT`). If `fields`
-comes back empty or clearly wrong, that default is the likely cause — find the
-right number with `gh project list --owner <owner>` and export `GH_PROJECT`.
+### Which project
+
+`ghp.py` never guesses. It operates on the GitHub project **linked to the
+checked-out repo**, and resolves it in this order:
+
+1. `--project <n>` on the command, or `$GH_PROJECT` in the environment — an
+   explicit override for a one-off.
+2. Otherwise, the repo's linked project — but only when there is **exactly one**.
+
+**No linked project:** `fields`/`list`/`set`/`new`/`batch` stop with a non-zero
+error. Don't create a board reflexively — ask the user whether work here should
+be tracked in a project at all. If yes, create or pick one and run
+`ghp.py link <n>` so it sticks.
+
+**Several linked projects:** it stops and lists them (`number  title`). Show
+that list to the user, ask which board this work belongs on, then
+`ghp.py link <n>` the chosen one (or unlink the others) — don't just pass
+`--project` every call and leave the ambiguity for the next session.
+
+**How the choice persists:** the repo→project link lives on GitHub, not in a
+local file. Once the repo has exactly one linked project, every later
+session — on any machine — autodetects it with nothing to configure. That's
+why `link` is the fix and a dotfile isn't: a second copy of "which board" that
+can disagree with GitHub's actual links is the exact failure this skill exists
+to prevent. `--project` / `$GH_PROJECT` are session-scoped and deliberately
+don't persist.
+
+`deps`, `block`, and `milestone` act on issues and REST, not the board, so they
+run without any project resolution.
 
 **Everywhere below, `ghp.py` is shorthand for the full path above**
 (`${CLAUDE_PLUGIN_ROOT}/skills/github-project-tracking/scripts/ghp.py`) — a
@@ -201,6 +228,8 @@ touching a new board.
 
 | Command | Purpose |
 |---|---|
+| `ghp.py projects` | Projects linked to this repo (what autodetection sees) |
+| `ghp.py link <n>` | Link project `<n>` to the repo so future runs autodetect it |
 | `ghp.py fields` | Every field with its valid options and iterations |
 | `ghp.py list [--columns A,B]` | The board as a table |
 | `ghp.py set <n> Status=Todo Priority=P1` | Set fields by name |
