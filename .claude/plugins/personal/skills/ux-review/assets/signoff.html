@@ -94,7 +94,7 @@ $("submit").addEventListener("click",async()=>{
     const text=`Sign-off submitted: ${n}/${rows.length} match.\n`+rows.map(r=>`${r.ok?"✓":"✗"} ${r.name||r.id}${r.note?": "+r.note:""}`).join("\n");
     const anchor=await comments.anchorFor($("submit"));
     let c="off";try{c=await comments.canSendToClaude()}catch(e){}
-    const fb="no agent was woken; the next board run will read it.";
+    const fb="no agent was woken; the next run will read it.";
     let sent=false,why="unavailable";
     if(c==="available"){try{await comments.sendToClaude({anchor,text});sent=true}catch(e){why=e.code||"error"}}
     if(sent)note="Sent. The agent will reply in the comment thread.";

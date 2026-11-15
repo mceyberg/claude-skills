@@ -6,7 +6,7 @@
       a local path). Upload each to the artifact's asset store.
   signoff.py batch <manifest.json> <urls.json> [<versions.json>]
       Print the JSON `writes` array for ArtifactData action "batch".
-      urls.json:     {"<local path>": "/_blob/<id>"}  (from the upload results)
+      urls.json:     {"<local path>": "<url from the upload result>"}
       versions.json: {"<collection>/<doc_id>": <int version>}, e.g.
                      {"states/menu": 3, "meta/page": 2}. A doc listed there gets
                      op "update" with if_version; a doc not listed gets op "set".
@@ -61,7 +61,7 @@ def build_writes(manifest, urls, versions):
             if f in s:
                 v = s[f]
                 if f in IMAGES and is_local(v):
-                    if v not in urls:
+                    if not (isinstance(urls.get(v), str) and urls[v]):
                         die("no uploaded URL for %s" % v)
                     v = urls[v]
                 data[f] = v
@@ -127,6 +127,10 @@ def selftest():
         assert r.returncode == 1 and "signoff: state x sets owner-side field 'ok'" in r.stderr, r
         r = run({"states": [{"id": "x", "spec": "missing.png"}]}, {})
         assert r.returncode == 1 and "missing.png" in r.stderr, r
+        r = run({"states": [{"id": "x", "spec": "a.png"}]}, {"a.png": "https://cdn.example/a"})
+        assert r.returncode == 0 and "https://cdn.example/a" in r.stdout, r
+        r = run({"states": [{"id": "x", "spec": "a.png"}]}, {"a.png": ""})
+        assert r.returncode == 1 and "a.png" in r.stderr, r
     print("selftest ok")
 
 
