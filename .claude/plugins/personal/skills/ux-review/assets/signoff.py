@@ -15,8 +15,9 @@
 Manifest: {"meta": {title, ticket, spec, canvas, board?, pr?, preview?},
            "states": [{"id", "order"?, "name"?, "check"?, "asks"?, "spec"?,
                        "board"?, "b375"?, "b1280"?}]}
-Only fields present are written, so spec side and built side never overwrite
-each other. A state value starting with /_blob/ or http is passed through.
+Re-pushing a side for docs that already exist needs versions.json: a `set` on
+an existing doc is refused. Only fields present are written, so spec side and built side never overwrite
+each other. A state value starting with /_blob/, http:// or https:// is passed through.
 Owner-side fields (ok, note, at) are rejected. meta.spec is a text path.
 """
 import json, os, subprocess, sys, tempfile
@@ -31,7 +32,7 @@ def die(msg):
 
 
 def is_local(v):
-    return isinstance(v, str) and v != "" and not v.startswith(("/_blob/", "http"))
+    return isinstance(v, str) and v != "" and not v.startswith(("http://", "https://", "/_blob/"))
 
 
 def uploads(manifest):
@@ -123,7 +124,7 @@ def selftest():
             json.dump(manifest, open(m, "w")); json.dump(urls, open(u, "w"))
             return subprocess.run([sys.executable, me, "batch", m, u], capture_output=True, text=True)
         r = run({"states": [{"id": "x", "ok": True}]}, {})
-        assert r.returncode == 1 and "ok" in r.stderr, r
+        assert r.returncode == 1 and "signoff: state x sets owner-side field 'ok'" in r.stderr, r
         r = run({"states": [{"id": "x", "spec": "missing.png"}]}, {})
         assert r.returncode == 1 and "missing.png" in r.stderr, r
     print("selftest ok")

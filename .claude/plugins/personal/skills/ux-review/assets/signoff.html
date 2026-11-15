@@ -22,7 +22,7 @@ figure img{width:100%;border:1px solid var(--line);border-radius:6px;display:blo
 .verdict{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .verdict label{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px}
 .verdict input[type=checkbox]{width:20px;height:20px;accent-color:var(--ok)}
-textarea{flex:1 1 280px;min-width:0;box-sizing:border-box;min-height:44px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+textarea{flex:1 1 280px;min-width:0;box-sizing:border-box;min-height:44px;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 .bar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-block:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 button{min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;cursor:pointer}
 button:disabled{opacity:.5;cursor:default}
@@ -61,7 +61,7 @@ function render(){
   if(!rows.length){$("list").innerHTML='<p>No states yet.</p>';updateSubmit();return;}
   // keep unsaved notes (every row) and the focused caret across re-renders
   const kept={};document.querySelectorAll("[data-note]").forEach(t=>{if(t.value!==t.defaultValue)kept[t.dataset.note]=t.value;});
-  const ae=document.activeElement,fid=ae&&ae.dataset&&ae.dataset.note,fs=fid&&ae.selectionStart,fe=fid&&ae.selectionEnd;
+  const ae=document.activeElement,okid=ae&&ae.dataset&&ae.dataset.ok,fid=ae&&ae.dataset&&ae.dataset.note,fs=fid&&ae.selectionStart,fe=fid&&ae.selectionEnd;
   $("list").innerHTML=rows.map(r=>`<section class="state">
     <div><h2>${esc(r.name||r.id)}</h2><p>${esc(r.check||"")}</p>${r.asks?`<p class="asks">Open question: ${esc(r.asks)}</p>`:""}</div>
     <div class="shots">${board(r)}${fig("Built · 375",r.b375)}${fig("Built · 1280",r.b1280)}</div>
@@ -70,6 +70,7 @@ function render(){
   </section>`).join("");
   document.querySelectorAll("[data-note]").forEach(t=>{if(t.dataset.note in kept)t.value=kept[t.dataset.note];});
   if(fid){const t=document.querySelector(`[data-note="${CSS.escape(fid)}"]`);if(t){t.focus();t.setSelectionRange(Math.min(fs,t.value.length),Math.min(fe,t.value.length));}}
+  if(okid){const c=document.querySelector(`[data-ok="${CSS.escape(okid)}"]`);if(c)c.focus();}
   const n=rows.filter(r=>r.ok).length;$("count").textContent=`${n} of ${rows.length} match`;
   updateSubmit();
 }
@@ -80,22 +81,26 @@ document.addEventListener("focusout",e=>{const id=e.target.dataset&&e.target.dat
   if(!db){$("list").innerHTML="<p>This view can't read the page's data.</p>";return;}
   const t=setTimeout(()=>{if(!rows.length)$("list").innerHTML="<p>Still loading… the data may not be reachable from this view.</p>"},10000);
   db.doc("meta/page").onSnapshot(s=>{meta=s.exists?s.data():{};render();},()=>{});
-  db.collection("states").orderBy("order").onSnapshot(s=>{clearTimeout(t);rows=s.docs.map(d=>({id:d.id,...d.data()}));render();},()=>{clearTimeout(t);$("list").innerHTML="<p>Couldn't load states.</p>";});
+  db.collection("states").onSnapshot(s=>{clearTimeout(t);rows=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order??Infinity)-(b.order??Infinity)||(a.id<b.id?-1:a.id>b.id?1:0));render();},()=>{clearTimeout(t);$("list").innerHTML="<p>Couldn't load states.</p>";});
   comments=await claude.use("comments");
   if(comments){try{can=await comments.canSendToClaude()}catch(e){}}
   updateSubmit();
 })();
 $("submit").addEventListener("click",async()=>{
   busy=true;updateSubmit();
-  // save any note still focused
-  document.querySelectorAll("[data-note]").forEach(t=>{const r=rows.find(x=>x.id===t.dataset.note);if(r)r.note=t.value.trim();});
-  const n=rows.filter(r=>r.ok).length;
-  const text=`Sign-off submitted: ${n}/${rows.length} match.\n`+rows.map(r=>`${r.ok?"✓":"✗"} ${r.name||r.id}${r.note?": "+r.note:""}`).join("\n");
-  const anchor=await comments.anchorFor($("submit"));
-  try{await comments.sendToClaude({anchor,text});note="Sent. The agent will reply in the comment thread.";}
-  catch(e){try{await comments.create({anchor,text});note="Posted as a comment; no agent was woken ("+(e.code||"error")+"). The next run will read it.";}
-    catch(e2){note="Couldn't post: "+(e2.code||e2);}}
-  if(db)db.doc("meta/page").update({submittedAt:Date.now()}).catch(()=>{});
+  try{
+    document.querySelectorAll("[data-note]").forEach(t=>{const r=rows.find(x=>x.id===t.dataset.note);if(r)r.note=t.value.trim();});
+    const n=rows.filter(r=>r.ok).length;
+    const text=`Sign-off submitted: ${n}/${rows.length} match.\n`+rows.map(r=>`${r.ok?"✓":"✗"} ${r.name||r.id}${r.note?": "+r.note:""}`).join("\n");
+    const anchor=await comments.anchorFor($("submit"));
+    let c="off";try{c=await comments.canSendToClaude()}catch(e){}
+    const fb="no agent was woken; the next board run will read it.";
+    let sent=false,why="unavailable";
+    if(c==="available"){try{await comments.sendToClaude({anchor,text});sent=true}catch(e){why=e.code||"error"}}
+    if(sent)note="Sent. The agent will reply in the comment thread.";
+    else{await comments.create({anchor,text});note="Posted as a comment ("+why+"); "+fb;}
+    if(db)db.doc("meta/page").update({submittedAt:Date.now()}).catch(()=>{});
+  }catch(e){note="Couldn't submit: "+(e&&(e.code||e.message)||e);}
   busy=false;updateSubmit();
 });
 </script>
