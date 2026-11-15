@@ -21,6 +21,7 @@ All runtime code is Python 3.8+ standard library only. No pip, no build step, no
   hooks/hooks.json                       PostToolUse hook wiring
   skills/<skill>/SKILL.md                skill instructions (the actual deliverable)
   skills/<skill>/scripts/*.py            skill runtime
+  skills/<skill>/assets/                 skill files used as-is (ux-review: capture.mjs, signoff.*)
   skills/<skill>/evals/*.json            eval definitions (not shipped behaviour)
 scripts/                                 repo tooling (CI version check)
 test-fixtures/                           fake project + canned tool output for fixture-mode evals

@@ -15,7 +15,7 @@ between agent sessions and reviewing UI.
   per feature, Design inputs on tickets, 375/1280 screenshots, and a sign-off
   page with Submit. Read-only; projects override defaults in `CLAUDE.md`.
 
-Both ship in a single plugin, `personal-skills`.
+All three ship in a single plugin, `personal-skills`.
 
 ## Install
 

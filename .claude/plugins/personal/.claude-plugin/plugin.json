@@ -1,7 +1,7 @@
 {
   "name": "personal-skills",
   "version": "0.2.0",
-  "description": "GitHub project tracking (github-project-tracking) and cross-session agent messaging (agent-messaging), and UX review (ux-review)",
+  "description": "GitHub project tracking (github-project-tracking) and cross-session agent messaging (agent-messaging) and UX review (ux-review)",
   "author": {
     "name": "Mark Eyberg",
     "url": "https://mark.eyberg.io"
