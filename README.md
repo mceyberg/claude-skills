@@ -1,8 +1,8 @@
 # claude-skills
 
 A [Claude Code](https://docs.claude.com/en/docs/claude-code) plugin marketplace
-with two skills for keeping project state out of your repo and moving work
-between agent sessions.
+with three skills for keeping project state out of your repo, moving work
+between agent sessions and reviewing UI.
 
 - **`github-project-tracking`** — track work in GitHub Issues and Projects
   instead of status docs: create epics and stories, decompose a plan into
@@ -11,6 +11,9 @@ between agent sessions.
 - **`agent-messaging`** — hand work between Claude Code sessions or to a spawned
   subagent, with a checklist for writing a handoff the receiver can act on
   without a round-trip.
+- **`ux-review`** — present designs to the owner and check built UI: a canvas page
+  per feature, Design inputs on tickets, 375/1280 screenshots, and a sign-off
+  page with Submit. Read-only; projects override defaults in `CLAUDE.md`.
 
 Both ship in a single plugin, `personal-skills`.
 
