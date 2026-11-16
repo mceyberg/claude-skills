@@ -57,6 +57,7 @@ The owner can move a ticket up or down a size by saying so; `Sign-off:` records 
 
 - A UI ticket touches the `ui paths`. It needs this section. If it is missing or lacks a width, derive it from the specs and boards; if you can't, the ticket is not ready.
 - Specs win over mockups.
+- A spec that leaves a decided design to a later ticket names that ticket, and that ticket's Design inputs cite the spec section.
 
 ## Build and check
 
