@@ -1,0 +1,106 @@
+<title>Design Sign-off</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#f7f7f8;--fg:#1c1c1f;--muted:#5f6068;--line:#dcdce1;--card:#fff;--accent:#2457c5;--on-accent:#fff;--ok:#1f7a3a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16161a;--fg:#ececf0;--muted:#a3a4ad;--line:#33333a;--card:#1f1f25;--accent:#7aa2f7;--on-accent:#111;--ok:#6fcf8a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#16161a;--fg:#ececf0;--muted:#a3a4ad;--line:#33333a;--card:#1f1f25;--accent:#7aa2f7;--on-accent:#111;--ok:#6fcf8a;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px}
+main{max-width:1200px;margin:0 auto;display:grid;gap:20px}
+h1{font-size:22px;margin:0;text-wrap:balance}
+h2{font-size:17px;margin:0}
+p{margin:0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;color:var(--muted);font-size:14px}
+.meta a,.empty a{color:var(--accent);display:inline-block;min-height:44px;line-height:44px}
+.asks{color:var(--muted);font-size:14px;font-style:italic}
+.state{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px}
+.shots{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,3fr);gap:12px;align-items:start}
+@media (max-width:760px){.shots{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;display:grid;gap:4px;min-width:0}
+figcaption{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+figure img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+.empty{border:1px dashed var(--line);border-radius:6px;padding:24px 8px;text-align:center;color:var(--muted);font-size:13px}
+.verdict{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.verdict label{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px}
+.verdict input[type=checkbox]{width:20px;height:20px;accent-color:var(--ok)}
+textarea{flex:1 1 280px;min-width:0;box-sizing:border-box;min-height:44px;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-block:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button{min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+#count{font-weight:600}
+#status{color:var(--muted)}
+</style>
+<main>
+  <header style="display:grid;gap:6px">
+    <h1 id="title">Sign-off</h1>
+    <div class="meta" id="meta"></div>
+  </header>
+  <div id="list" style="display:grid;gap:14px"><p id="loading">Loading states…</p></div>
+  <div class="bar"><span id="count"></span><button id="submit" disabled>Submit for review</button><span id="status"></span></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let db=null, comments=null, rows=[], meta={};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const url=u=>/^https?:\/\//.test(u||"")?u:"";
+const link=(u,t)=>url(u)?`<a href="${esc(url(u))}" target="_blank" rel="noopener">${t}</a>`:"";
+const fig=(cap,src)=>`<figure><figcaption>${cap}</figcaption>${src?`<img src="${esc(src)}" alt="${cap}" loading="lazy">`:`<div class="empty">Not yet</div>`}</figure>`;
+const board=r=>r.spec?fig("Storyboard",r.spec):`<figure><figcaption>Storyboard</figcaption><div class="empty">${r.board?(link(meta.canvas,"Board "+esc(r.board))||"Board "+esc(r.board)):"Not yet"}</div></figure>`;
+let note="",busy=false,can="off";
+const built=()=>rows.some(r=>r.b375||r.b1280);
+function updateSubmit(){
+  $("submit").disabled=busy||!comments||!built();
+  $("status").textContent=!built()?"Nothing built yet":note||(can==="available"||!comments?"":"Submit will post a plain comment (no agent watching right now).");
+}
+function render(){
+  $("title").textContent=meta.title||"Sign-off";
+  const m=[];
+  if(meta.ticket)m.push("Ticket #"+esc(meta.ticket));
+  if(meta.spec)m.push("Spec "+esc(meta.spec));
+  m.push(link(meta.canvas,"Canvas"),link(meta.pr,"Pull request"),link(meta.preview,"Preview"));
+  $("meta").innerHTML=m.filter(Boolean).join(" · ");
+  if(!rows.length){$("list").innerHTML='<p>No states yet.</p>';updateSubmit();return;}
+  // keep unsaved notes (every row) and the focused caret across re-renders
+  const kept={};document.querySelectorAll("[data-note]").forEach(t=>{if(t.value!==t.defaultValue)kept[t.dataset.note]=t.value;});
+  const ae=document.activeElement,okid=ae&&ae.dataset&&ae.dataset.ok,fid=ae&&ae.dataset&&ae.dataset.note,fs=fid&&ae.selectionStart,fe=fid&&ae.selectionEnd;
+  $("list").innerHTML=rows.map(r=>`<section class="state">
+    <div><h2>${esc(r.name||r.id)}</h2><p>${esc(r.check||"")}</p>${r.asks?`<p class="asks">Open question: ${esc(r.asks)}</p>`:""}</div>
+    <div class="shots">${board(r)}${fig("Built · 375",r.b375)}${fig("Built · 1280",r.b1280)}</div>
+    <div class="verdict"><label><input type="checkbox" data-ok="${esc(r.id)}" ${r.ok?"checked":""}> Matches</label>
+    <textarea data-note="${esc(r.id)}" maxlength="400" placeholder="What's different (optional)">${esc(r.note||"")}</textarea></div>
+  </section>`).join("");
+  document.querySelectorAll("[data-note]").forEach(t=>{if(t.dataset.note in kept)t.value=kept[t.dataset.note];});
+  if(fid){const t=document.querySelector(`[data-note="${CSS.escape(fid)}"]`);if(t){t.focus();t.setSelectionRange(Math.min(fs,t.value.length),Math.min(fe,t.value.length));}}
+  if(okid){const c=document.querySelector(`[data-ok="${CSS.escape(okid)}"]`);if(c)c.focus();}
+  const n=rows.filter(r=>r.ok).length;$("count").textContent=`${n} of ${rows.length} match`;
+  updateSubmit();
+}
+document.addEventListener("change",e=>{const id=e.target.dataset.ok;if(id&&db)db.doc("states/"+id).update({ok:e.target.checked,at:Date.now()}).catch(()=>{});});
+document.addEventListener("focusout",e=>{const id=e.target.dataset&&e.target.dataset.note;if(id&&db)db.doc("states/"+id).update({note:e.target.value.trim(),at:Date.now()}).catch(()=>{});});
+(async()=>{
+  db=await claude.use("db");
+  if(!db){$("list").innerHTML="<p>This view can't read the page's data.</p>";return;}
+  const t=setTimeout(()=>{if(!rows.length)$("list").innerHTML="<p>Still loading… the data may not be reachable from this view.</p>"},10000);
+  db.doc("meta/page").onSnapshot(s=>{meta=s.exists?s.data():{};render();},()=>{});
+  db.collection("states").onSnapshot(s=>{clearTimeout(t);rows=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order??Infinity)-(b.order??Infinity)||(a.id<b.id?-1:a.id>b.id?1:0));render();},()=>{clearTimeout(t);$("list").innerHTML="<p>Couldn't load states.</p>";});
+  comments=await claude.use("comments");
+  if(comments){try{can=await comments.canSendToClaude()}catch(e){}}
+  updateSubmit();
+})();
+$("submit").addEventListener("click",async()=>{
+  busy=true;updateSubmit();
+  try{
+    document.querySelectorAll("[data-note]").forEach(t=>{const r=rows.find(x=>x.id===t.dataset.note);if(r)r.note=t.value.trim();});
+    const n=rows.filter(r=>r.ok).length;
+    const text=`Sign-off submitted: ${n}/${rows.length} match.\n`+rows.map(r=>`${r.ok?"✓":"✗"} ${r.name||r.id}${r.note?": "+r.note:""}`).join("\n");
+    const anchor=await comments.anchorFor($("submit"));
+    let c="off";try{c=await comments.canSendToClaude()}catch(e){}
+    const fb="no agent was woken; the next run will read it.";
+    let sent=false,why="unavailable";
+    if(c==="available"){try{await comments.sendToClaude({anchor,text});sent=true}catch(e){why=e.code||"error"}}
+    if(sent)note="Sent. The agent will reply in the comment thread.";
+    else{await comments.create({anchor,text});note="Posted as a comment ("+why+"); "+fb;}
+    if(db)db.doc("meta/page").update({submittedAt:Date.now()}).catch(()=>{});
+  }catch(e){note="Couldn't submit: "+(e&&(e.code||e.message)||e);}
+  busy=false;updateSubmit();
+});
+</script>

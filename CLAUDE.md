@@ -4,12 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A Claude Code plugin marketplace shipping one plugin, `personal-skills`, with two skills:
+A Claude Code plugin marketplace shipping one plugin, `personal-skills`, with three skills:
 
 - `github-project-tracking` — track work in GitHub Issues/Projects v2 instead of status docs
 - `agent-messaging` — hand work between Claude Code sessions or to a subagent
+- `ux-review` — present designs and check built UI (sign-off page, canvas conventions)
 
-All runtime code is Python 3.8+ standard library only. No pip, no build step, no package manager.
+All runtime code is Python 3.8+ standard library only. No pip, no build step, no package manager. The one exception is `skills/ux-review/assets/capture.mjs`, Node 22+ built-ins only (headless Chrome).
 
 ## Layout
 
@@ -20,6 +21,7 @@ All runtime code is Python 3.8+ standard library only. No pip, no build step, no
   hooks/hooks.json                       PostToolUse hook wiring
   skills/<skill>/SKILL.md                skill instructions (the actual deliverable)
   skills/<skill>/scripts/*.py            skill runtime
+  skills/<skill>/assets/                 skill files used as-is (ux-review: capture.mjs, signoff.*)
   skills/<skill>/evals/*.json            eval definitions (not shipped behaviour)
 scripts/                                 repo tooling (CI version check)
 test-fixtures/                           fake project + canned tool output for fixture-mode evals
