@@ -27,6 +27,15 @@ Estimate               NUMBER
 2  2026Q4   open   Reconciliation shippable
 ```
 
+## Issue types (repo `issueTypes`)
+
+```
+Epic     an outcome with a completion condition
+Feature  new user-visible capability
+Bug      something broken
+Task     chores, refactors, docs, infra
+```
+
 ## Labels (`gh label list`)
 
 ```
@@ -70,6 +79,7 @@ needs-verification  claim not yet checked against code
 
 ```
 title:  CSV import (MVP)
+type:   Epic
 labels: epic
 milestone: 2026Q3
 
@@ -86,6 +96,7 @@ that `ledger reconcile` accepts, for at least our two banks.
 
 ```
 title:  Column-mapping profile per bank
+type:   Feature
 labels: story
 milestone: 2026Q3
 parent: #1
@@ -104,6 +115,7 @@ profile file alone, no code change per bank.
 
 ```
 title:  Match by amount + date window
+type:   Feature
 labels: story
 milestone: 2026Q4
 parent: #4
@@ -120,6 +132,7 @@ when amounts are equal and dates are within N days.
 
 ```
 title:  Duplicate transactions double-counted when a statement re-exports overlapping rows
+type:   Bug
 labels: bug, needs-verification
 milestone: (none)
 

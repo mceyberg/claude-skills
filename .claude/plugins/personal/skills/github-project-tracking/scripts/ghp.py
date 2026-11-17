@@ -12,6 +12,7 @@ means a GraphQL round-trip per lookup, and a wrong ID fails silently.
   ./ghp.py set 12 Status="In progress" Priority=P0 "Start date=2026-07-13"
   ./ghp.py set 12 --milestone 1.2 --title "New title" --parent 2
   ./ghp.py new "Title" --body-file b.md --label story --parent 2 Status=Todo Team=web
+  ./ghp.py new "Title" --type Bug ...    # native Issue Type (also on `set`, and "type" in batch specs)
   ./ghp.py deps 26                       # blockers + dependents, and stale prose
 
 Owner/repo come from `gh repo view` (the checked-out repo). The project is the
@@ -20,6 +21,7 @@ or several, ghp.py stops and asks: pass `--project N` or set `$GH_PROJECT`.
 Requires: gh >= 2.97 (native --parent), authed with the `project` scope.
 """
 import argparse
+import datetime
 import json
 import os
 import re
@@ -74,6 +76,26 @@ def resolve_project(explicit):
 _cache = {}
 
 
+def current_iteration(iters):
+    """Title of the iteration containing today, else None."""
+    today = datetime.date.today()
+    for i in iters:
+        start = datetime.date.fromisoformat(i["startDate"])
+        if start <= today < start + datetime.timedelta(days=i["duration"]):
+            return i["title"]
+    return None
+
+
+def already_set(iid, names):
+    """Lowercased names of the date/iteration fields this item already has a value for."""
+    q = f"""{{ node(id:"{iid}"){{ ... on ProjectV2Item{{ fieldValues(first:50){{ nodes{{
+        ... on ProjectV2ItemFieldDateValue{{ field{{ ... on ProjectV2Field{{ name }} }} }}
+        ... on ProjectV2ItemFieldIterationValue{{ field{{ ... on ProjectV2IterationField{{ name }} }} }}
+      }} }} }} }} }}"""
+    nodes = gql(q)["node"]["fieldValues"]["nodes"]
+    return {n["field"]["name"].lower() for n in nodes if n.get("field")} & names
+
+
 def project(num):
     """Project id + {field name: {id, type, options|iterations}}.
 
@@ -88,7 +110,7 @@ def project(num):
         ... on ProjectV2Field{{ id name dataType }}
         ... on ProjectV2SingleSelectField{{ id name options{{ id name }} }}
         ... on ProjectV2IterationField{{ id name configuration{{
-            iterations{{ id title }} completedIterations{{ id title }} }} }}
+            iterations{{ id title startDate duration }} completedIterations{{ id title }} }} }}
       }} }} }}"""
     data = None
     for root in ("user", "organization"):
@@ -116,6 +138,7 @@ def project(num):
                 i["title"]: i["id"]
                 for i in c["completedIterations"] + c["iterations"]
             }
+            e["current"] = current_iteration(c["iterations"])
         fields[f["name"]] = e
     _cache[num] = (data["id"], fields)
     return _cache[num]
@@ -137,6 +160,27 @@ def item_id(issue, num, add=True):
     return json.loads(out)["id"]
 
 
+def autostart(pairs, fields, lookup, iid):
+    """Moving to 'In progress' also stamps Start date and the current Iteration.
+
+    Only fills what exists on the board, what the caller didn't set explicitly, and
+    what the item doesn't already have — re-setting the status must not move the start.
+    """
+    st = [v.strip().lower() for k, v in (p.split("=", 1) for p in pairs if "=" in p)
+          if k.strip().lower() == "status"]
+    if "in progress" not in st:
+        return []
+    given = {p.split("=", 1)[0].strip().lower() for p in pairs}
+    want = {}
+    if "start date" in lookup and fields[lookup["start date"]]["type"] == "DATE":
+        want["start date"] = datetime.date.today().isoformat()
+    if "iteration" in lookup and fields[lookup["iteration"]].get("current"):
+        want["iteration"] = fields[lookup["iteration"]]["current"]
+    want = {k: v for k, v in want.items() if k not in given}
+    skip = already_set(iid, set(want)) if want else set()
+    return [f"{lookup[k]}={v}" for k, v in want.items() if k not in skip]
+
+
 def set_fields(issue, pairs, num, quiet=False):
     """pairs: ['Status=Done', 'Priority=P0']. Field names are case-insensitive."""
     if not pairs:
@@ -144,6 +188,7 @@ def set_fields(issue, pairs, num, quiet=False):
     pid, fields = project(num)
     iid = item_id(issue, num)
     lookup = {k.lower(): k for k in fields}
+    pairs = list(pairs) + autostart(pairs, fields, lookup, iid)
     for pair in pairs:
         if "=" not in pair:
             sys.exit(f"! expected Field=Value, got {pair!r}")
@@ -218,6 +263,8 @@ def cmd_set(a):
         edit += ["--parent", str(a.parent)]
     for l in a.label or []:
         edit += ["--add-label", l]
+    if a.type:
+        edit += ["--type", a.type]
     if edit:
         sh("gh", "issue", "edit", str(a.issue), *edit)
         print(f"  #{a.issue} issue fields updated")
@@ -250,6 +297,8 @@ def create_issue(spec, num):
             else ["--body", spec.get("body", "")])
     for l in spec.get("labels", []):
         cmd += ["--label", l]
+    if spec.get("type"):  # native Issue Type: Bug | Task | Feature | Epic (org/repo-defined)
+        cmd += ["--type", spec["type"]]
     if spec.get("milestone"):
         ensure_milestone(spec["milestone"])
         cmd += ["--milestone", spec["milestone"]]
@@ -268,17 +317,28 @@ def create_issue(spec, num):
 def cmd_new(a):
     create_issue({
         "title": a.title, "body": a.body, "body_file": a.body_file,
-        "labels": a.label or [], "milestone": a.milestone, "parent": a.parent,
+        "labels": a.label or [], "type": a.type, "milestone": a.milestone, "parent": a.parent,
         "close": a.close,
         "fields": dict(p.split("=", 1) for p in a.pairs),
     }, a.project)
 
 
+def resolve_parent(spec, made):
+    """"parent_ref": i points at the i-th spec of the same batch (must come earlier)."""
+    if "parent_ref" in spec:
+        i = spec["parent_ref"]
+        if not (isinstance(i, int) and 0 <= i < len(made)):
+            sys.exit(f"! {spec['title']!r}: parent_ref {i!r} must be the index of an earlier spec")
+        spec = {**spec, "parent": made[i]}
+    return spec
+
+
 def cmd_batch(a):
     """JSON array of create_issue specs. Milestones auto-created."""
     specs = json.load(open(a.file))
+    made = []
     for s in specs:
-        create_issue(s, a.project)
+        made.append(create_issue(resolve_parent(s, made), a.project))
     print(f"  {len(specs)} created")
 
 
@@ -400,6 +460,20 @@ def cmd_selftest(a):
     must_not = ["## Unblocked", "Some normal prose about chains.", "## Shape"]
     assert hit(must) == must, f"missed: {set(must) - set(hit(must))}"
     assert hit(must_not) == [], f"false positive: {hit(must_not)}"
+    t = datetime.date.today()
+    it = lambda d: {"title": f"w{d}", "duration": 7, "startDate": (t + datetime.timedelta(days=d)).isoformat()}
+    assert current_iteration([it(-14), it(-3), it(4)]) == "w-3", "current iteration"
+    assert current_iteration([it(1)]) is None, "no iteration today"
+    f = {"Start date": {"type": "DATE"}, "Iteration": {"type": "ITERATION", "current": "w-3"}}
+    lk = {k.lower(): k for k in f}
+    assert resolve_parent({"title": "x", "parent_ref": 0}, [7])["parent"] == 7, "parent_ref"
+    try:
+        resolve_parent({"title": "x", "parent_ref": 1}, [7])
+        raise AssertionError("forward ref accepted")
+    except SystemExit:
+        pass
+    assert autostart(["Status=Todo"], f, lk, None) == [], "only In progress triggers"
+    assert autostart(["Status=In progress", "start date=2020-01-01", "Iteration=x"], f, lk, None) == [], "explicit wins"
     print("  stale-prose patterns ok")
 
 
@@ -423,6 +497,7 @@ def main():
     s.add_argument("--milestone")
     s.add_argument("--parent", type=int)
     s.add_argument("--label", action="append")
+    s.add_argument("--type", help="Issue Type by name (Bug, Task, Feature, Epic)")
     s.set_defaults(fn=cmd_set)
 
     n = sub.add_parser("new")
@@ -431,6 +506,7 @@ def main():
     n.add_argument("--body")
     n.add_argument("--body-file")
     n.add_argument("--label", action="append")
+    n.add_argument("--type", help="Issue Type by name (Bug, Task, Feature, Epic)")
     n.add_argument("--milestone")
     n.add_argument("--parent", type=int)
     n.add_argument("--close", action="store_true")

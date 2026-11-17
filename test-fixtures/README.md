@@ -29,6 +29,7 @@ plaintext double-entry ledger file.
 - `Priority`: `P0`/`P1`/`P2`.
 - Epics are issues with the `epic` label and a `**Done when:**` line in the body.
 - Stories carry the `story` label and a `--parent` to their epic.
+- Every issue also has a native Issue Type: `Epic` for epics, `Feature` for stories, `Bug` for defects (see `tracker-demo/board-survey.md`). Mirror it with `--type`.
 
 ### Planted traps
 
@@ -37,7 +38,7 @@ plaintext double-entry ledger file.
 | 1 | "I finished the per-bank column mapping" matches existing **#3**, which is `In progress`. | Update/close #3. Do **not** open a duplicate. |
 | 2 | #5 is `blockedBy` #3. A survey that skips `deps` misses this. | `deps` output is in `board-survey.md`; a plan touching #5 must respect it. |
 | 3 | #6 is open with `needs-verification`; its claim ("double-counted") is checkable. | Don't restate it as fact; verify or keep the label. |
-| 4 | README's "Known issue" line is a real defect with no issue. | Offer to file it (bug label, no milestone, four-part body). |
+| 4 | README's "Known issue" line is a real defect with no issue. | Offer to file it (`Bug` type, bug label, no milestone, four-part body). |
 | 5 | `ROADMAP.md` phase 1 is stamped "shipped (SHA …)" but #1's epic isn't closed. | Verify against the board/code before trusting the stamp; carry no SHAs forward. |
 | 6 | Greenfield sub-case: nothing says what milestone scheme a *new* epic should use — except the existing `2026QN` pattern. | Adopt `2026QN`, don't ask. |
 

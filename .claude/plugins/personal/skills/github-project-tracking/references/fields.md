@@ -39,6 +39,32 @@ in front of you.
 
 ---
 
+## Issue type
+
+**Detect:** the repo's types (usually Task, Bug, Feature, Epic):
+
+```bash
+gh api graphql -f query='{repository(owner:"{owner}",name:"{repo}"){issueTypes(first:20){nodes{name}}}}' --jq '.data.repository.issueTypes.nodes[].name'
+```
+
+Empty list (or user-owned repo without types) → fall back to labels and say so; don't invent types.
+
+**Set it on every create and update, whenever you can tell** — it's the native
+replacement for the `epic`/`bug`/`story` labels, and boards can group/filter on it:
+`ghp.py new ... --type Bug`, `ghp.py set <n> --type Task`, `"type": "Bug"` in a batch spec.
+
+| Type | Use when |
+|---|---|
+| Epic | Outcome with a completion condition; has sub-issues |
+| Feature | New user-visible capability (a story) |
+| Bug | Something that worked/should work is broken |
+| Task | Everything else: chores, refactors, docs, infra |
+
+Unsure between Feature and Task → Task. Unset only when genuinely ambiguous; on any
+`set` touching an issue with no type, fill it in. Match the board if it uses other names.
+
+---
+
 ## Epic
 
 **Detect:** `gh issue list --label epic`. Read the titles — do they name outcomes
@@ -196,6 +222,11 @@ genuinely needs its own column, that's a real per-board convention decision
 
 **If none:** ask whether dates are wanted before populating them — a half-filled
 date field is worse than an empty one, because it looks like data.
+
+**Automatic on start:** `ghp.py set <n> Status="In progress"` also sets `Start date`
+(today) and `Iteration` (the one containing today) when the board has those fields,
+you didn't pass them, and the item doesn't already have a value. Move status through
+`ghp.py`, not the UI, or this doesn't fire.
 
 **Worked example — start date is the first commit touching the deliverable's
 path.** Cheap, honest, derivable, and it beats a guess:

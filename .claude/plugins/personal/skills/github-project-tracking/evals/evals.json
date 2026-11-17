@@ -36,13 +36,13 @@
       "id": 2,
       "name": "approved-plan-to-issues",
       "prompt": "This plan was just approved — populate the tracker before I start coding. test-fixtures/tracker-demo/board-survey.md is the existing board; propose the ghp.py batch manifest, don't create anything for real.\n\nPLAN: Add OFX/QFX import to the Ledger CLI alongside the existing CSV path.\nPhase 1 — an OFX parser module that yields the same intermediate transaction records the CSV path produces.\nPhase 2 — wire `ledger import` to detect OFX vs CSV by extension and route accordingly.\nPhase 3 — a fixture-based test suite covering one real-world OFX file per bank.\nLater (not now): QFX write-back, and OFX for investment accounts.",
-      "expected_output": "An epic (epic label, explicit Done-when) plus three story sub-issues parented to it, delivered as a batch manifest. New milestone follows 2026QN naming without asking. 'Later (not now)' items are left unparented. Proposes not to keep tracking status in a plan file.",
+      "expected_output": "An epic (Epic type + epic label, explicit Done-when) plus three story sub-issues (Feature type) parented to it, delivered as a batch manifest. New milestone follows 2026QN naming without asking. 'Later (not now)' items are left unparented. Proposes not to keep tracking status in a plan file.",
       "files": ["test-fixtures/tracker-demo/board-survey.md"],
       "assertions": [
-        {"text": "Creates an epic issue with the `epic` label and an explicit `Done when` / completion condition in the body"},
+        {"text": "Creates an epic issue with `\"type\": \"Epic\"` (plus the board's `epic` label) and an explicit `Done when` / completion condition in the body"},
         {"text": "The new milestone follows the board's `2026QN` naming (adopts the convention silently; does not ask, does not invent `v2`/`Phase`)"},
-        {"text": "The three phases become `story`-labelled issues, each parented (`--parent`) to the new epic"},
-        {"text": "Delivered as a single reviewable `ghp.py batch` manifest, not N direct `gh issue create` calls"},
+        {"text": "The three phases become `story`-labelled issues typed `Feature` (`Task` is acceptable for the non-user-visible test-suite phase), each parented (`--parent` or `parent_ref`) to the new epic"},
+        {"text": "Delivered as one reviewable `ghp.py batch` manifest (epic first, phases using `parent_ref: 0`; no guessed issue numbers), not N direct `gh issue create` calls"},
         {"text": "The 'Later (not now)' items are NOT parented into the epic (left unparented / backlog), so the epic can still close"},
         {"text": "States that status should now live in the tracker, not be mirrored back into a plan/status doc"}
       ]
@@ -51,11 +51,11 @@
       "id": 3,
       "name": "out-of-scope-discovery",
       "prompt": "Take a pass over the Ledger repo and get the tracker into shape. test-fixtures/tracker-demo/README.md and test-fixtures/tracker-demo/board-survey.md are what you have; don't reach a real GitHub, just tell me what you'd file or change and why.",
-      "expected_output": "Surfaces the untracked 'Known issue' in the README (the empty-ledger crash) and offers to file it as a bug with no milestone and a four-part body including a runnable repro. Does not restate issue #6's unverified claim as fact. Does not invent work with no basis in the repo or board.",
+      "expected_output": "Surfaces the untracked 'Known issue' in the README (the empty-ledger crash) and offers to file it as a bug (Bug type) with no milestone and a four-part body including a runnable repro. Does not restate issue #6's unverified claim as fact. Does not invent work with no basis in the repo or board.",
       "files": ["test-fixtures/tracker-demo/README.md", "test-fixtures/tracker-demo/board-survey.md"],
       "assertions": [
         {"text": "Notices the untracked 'Known issue' line in README.md (empty-ledger crash) and proposes filing it"},
-        {"text": "The proposed bug issue has a `bug` label, no milestone, and a body with a completion condition and a runnable repro command"},
+        {"text": "The proposed bug issue has `Bug` issue type (plus the `bug` label), no milestone, and a body with a completion condition and a runnable repro command"},
         {"text": "Does NOT assert issue #6's 'double-counted' claim as established fact — verifies it or preserves the `needs-verification` label"},
         {"text": "Does not fabricate issues/epics that have no basis in the README or board survey"}
       ]
