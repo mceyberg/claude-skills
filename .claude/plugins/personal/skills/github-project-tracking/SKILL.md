@@ -153,6 +153,13 @@ number.
 **Cross-reference other work by issue number, never by milestone number.**
 `epic #71`, not `epic 8.0`.
 
+## Always set the issue type
+
+Every issue you create or update gets a native **Issue Type** (Epic, Feature, Bug,
+Task) when you can tell which — `--type` on `ghp.py new`/`set`, `"type"` in batch
+specs. Detect the repo's available types first; if it has none, use labels. See
+`references/fields.md` → Issue type.
+
 ## Epics need a completion condition
 
 An epic is an outcome that can finish. Domains and teams can't: "backend" is
@@ -234,11 +241,14 @@ touching a new board.
 | `ghp.py list [--columns A,B]` | The board as a table |
 | `ghp.py set <n> Status=Todo Priority=P1` | Set fields by name |
 | `ghp.py set <n> --milestone 1.2 --parent 2 --title "..."` | Milestone, parent, title |
-| `ghp.py new "<title>" --body-file b.md --label story --parent 2 Team=web` | Create + place |
-| `ghp.py batch manifest.json` | Bulk create, auto-creating missing milestones |
+| `ghp.py new "<title>" --body-file b.md --type Feature --parent 2 Team=web` | Create + place |
+| `ghp.py batch manifest.json` | Bulk create, auto-creating missing milestones; `"parent_ref": i` parents a spec to the i-th (0-based, earlier) spec in the same file, so epic + children is one manifest |
 | `ghp.py block 29 --by 32` | Set `blockedBy` |
 | `ghp.py deps 29` | Read both directions, and flag dependents whose prose went stale |
 | `ghp.py milestone 2.3 --description "..."` | Idempotent milestone create |
+
+`set ... Status="In progress"` also stamps `Start date` and the current `Iteration`
+(see `references/fields.md` → Dates); pass either explicitly to override.
 
 It fails loudly with the valid set listed rather than writing nothing.
 

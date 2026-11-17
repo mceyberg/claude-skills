@@ -1,6 +1,6 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "personal-skills",
+  "name": "mceyberg",
   "description": "GitHub project tracking, cross-agent messaging and UX review skills for Claude Code",
   "owner": {
     "name": "Mark Eyberg"

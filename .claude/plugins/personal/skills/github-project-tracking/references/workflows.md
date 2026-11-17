@@ -12,7 +12,7 @@ problem a tracker is supposed to solve.
 
 1. **Create the epic** once you can state its completion condition. No
    condition, no epic yet — go do the design first.
-   `ghp.py new "<Outcome>" --label epic`
+   `ghp.py new "<Outcome>" --type Epic`
 2. **Design/plan the work**, wherever the project keeps that. This happens
    before sub-issues exist — you can't decompose what isn't planned.
 3. **Populate sub-issues from the plan's phases**, one per phase, as soon as
@@ -84,7 +84,7 @@ reproduced defect gets an issue number.
    more, don't file speculatively.
 2. **File with the repro in the body**, not "see Slack thread": exact steps,
    expected vs. actual, the command that shows it.
-   `ghp.py new "<symptom>" --label bug --body-file repro.md`
+   `ghp.py new "<symptom>" --type Bug --body-file repro.md`
 3. **Keep severity and priority separate** — they answer different questions.
    Severity: how bad it is when it happens (data loss vs. cosmetic). Priority:
    whether we act now. Both combinations are real — catastrophic-but-never-
@@ -111,7 +111,7 @@ you notice Y.
    from memory. Enough detail that someone else (or future you) can act
    without reopening this conversation: file:line, what's wrong, why it's
    separate from X.
-   `ghp.py new "<Y>" --label bug --body-file y.md`
+   `ghp.py new "<Y>" --type Bug --body-file y.md`
 3. **Link it if related to X's epic or issue** (`--parent`, or mention `#N`
    in the body) so it's discoverable from that side too.
 4. **Keep going on X.** Don't stop to fix Y now, and don't just mention Y in
