@@ -28,7 +28,7 @@ A `## UX review` section in the project's `CLAUDE.md` overrides any row. Keys: `
 
 ## Two sizes
 
-- **Storyboard**: the change adds a new screen, a new layout or a new step in a flow. Owner sign-off, and a sign-off page.
+- **Storyboard**: the change adds a new screen, a new layout or a new step in a flow. Owner sign-off, and a sign-off page. Read `references/storyboard-canvas.md` to make the canvas page, and `references/signoff-page.md` to build the sign-off page and to handle the owner's Submit.
 - **In-chat**: everything else. Show 1-3 inline mockups (375 and 1280 where they differ); the owner picks one. Design inputs record it in one line ("In-chat pick 2026-11-15: option B, ⋯ menu row greyed with reason below"). Agent sign-off, no sign-off page.
 
 The owner can move a ticket up or down a size by saying so; `Sign-off:` records the result.
@@ -40,15 +40,6 @@ Every storyboard page and sign-off page is named `YYYY-MM-DD (#<ticket>): <Featu
 - The canvas, the parent of all storyboard pages, is `<Project> Storyboard Canvas`, in the root folder `<Project>`.
 - Sign-off pages go in the folder `<Project> / Design Sign-offs`.
 - Put each new artifact in its folder if the Artifact tool offers a way to (a folder parameter or action). If it doesn't, carry on and don't mention folders.
-
-## Canvas
-
-- **Page**: one per feature, named per Names and folders (kind `Storyboard`); page id = the spec's slug. No spec yet: the ticket is the epic's, and the page keeps its name when the spec lands.
-- **Row**: one per storyboard round, a `title1` note `Storyboard #<ticket> · round <n> · <date>`.
-- **Board**: `<code> · #<build ticket> · <what it shows>`. Code = a letter for the round plus a position, unique within the page. Ticket is "#?" until tickets exist; filing them updates the titles.
-- **Sticky** at the end of each row: orange while the owner picks (what to pick), green once chosen (decisions and the tickets they went to), gray when a later round supersedes it.
-- Every row with an option that changes layout includes 375 boards.
-- New board files go in `project/<page-id>/`.
 
 ## Design inputs
 
@@ -75,29 +66,9 @@ Every storyboard page and sign-off page is named `YYYY-MM-DD (#<ticket>): <Featu
 - One read-only reviewer on the configured model gets the screenshots and Design inputs and lists every mismatch in hierarchy, spacing, contrast, touch targets (44px) and states at both widths.
 - Anything "not verified" blocks the hand-off.
 
-## Sign-off page
-
-One page per owner-signed UI ticket. The spec author creates it when filing the ticket and links it in Design inputs. A run that picks up an owner-signed ticket without one creates it from the Design inputs sources and says so on the ticket.
-
-- Name it per Names and folders. Set `meta.feature`, `meta.ticket` and optionally `meta.date` (default today) in the manifest; `python3 assets/signoff.py title <manifest.json>` prints the name, and `python3 assets/signoff.py page <manifest.json> <out.html>` writes a copy of `signoff.html` with that name as its `<title>`.
-- Publish that copy first (not the template), as a private Artifact with `capabilities: {db: {}, assets: {}, comments: {}}`; uploads need its url. Later sides write to its database, never rebuild it.
-- Storyboard images: `node assets/capture.mjs <board.dc.html> <width> <height> <out.png> [x,y ...]` (Node 22+, Google Chrome or `$CHROME`; clicks reach the state to show). The board's folder needs `support.js` = the canvas type's `artifact-type/dc-runtime.js` (read both with the Artifact tool). It exits 1 and writes no file if the board doesn't render or throws; then leave `spec` empty and set `board` to its code.
-- Upload images with the Artifact tool (`asset: true`, `file_paths`). Write a manifest (`python3 assets/signoff.py` with no args prints its shape); `batch` derives `meta.title` from `feature`, `ticket` and `date`. `signoff.py uploads <manifest.json>` lists the files to upload; `signoff.py batch <manifest.json> <urls.json> [<versions.json>]` prints the `writes` for one `ArtifactData` `batch`. `urls.json` maps each local path to the `url` its upload returned, exactly as given.
-- The page shows each screenshot as a thumbnail; clicking one opens it enlarged, and a click or Esc closes it.
-- Spec side (spec author): `meta/page`, and per state `order`, `name`, `check`, `asks`, `spec` or `board`. Built side (implementer's driver): `b375`, `b1280`, and `pr`/`preview` in `meta/page`. `ok`, `note`, `at` belong to the owner and are rejected.
-- Before a built-side batch, run `ArtifactData list` on `states` and `get` on `meta/page`, and put each existing doc's version in `versions.json` (`"states/<id>"`, `"meta/page"`); an unlisted doc is written with `set`, which fails if it exists. Re-running any side (e.g. after a partial failure) needs it too.
-- Submit stays disabled ("Nothing built yet") until a row has `b375` or `b1280`. With no agent watching, it posts a plain comment saying no agent was woken.
-
-## After Submit
-
-- **Hand-off (driver):** upload built screenshots, write `b375`/`b1280` and the PR and preview URLs, link the page from the PR, then republish `assets/signoff.html` to the page URL. That makes your session the page's watcher, so Submit wakes it.
-- **Submit arrives:** reply in the thread with what you will do. Each ✗ becomes a fix on the same PR, re-checked at both widths, with that row's built images replaced. All ✓: reply that the PR waits for the owner's merge. Resolve the thread when done.
-- **Nobody watching:** the next run reads unresolved threads (`ArtifactComments read`) and `states`, and acts the same way.
-- The merge stays the sign-off. Submit never approves or merges.
-
 ## Stop watching
 
-Publishing or watching an artifact subscribes this session, and a comment sent to Claude wakes every session that watches it. When your work on an artifact is done, stop watching it, without announcing it: `ArtifactComments` `watch` with `on: false` and the artifact's URL. This covers both artifacts this skill makes:
+Publishing or watching an artifact subscribes this session, and a comment sent to Claude wakes every session that watches it. Keep the watch while you wait for the owner: Submit and canvas comments wake you through it. Stop it only once your work on that artifact is done, so later comments don't wake you for nothing; do it silently with `ArtifactComments` `watch` with `on: false` and the artifact's URL. Setting a page up is not finishing it. This covers both artifacts this skill makes:
 
 - **Sign-off page**: stop when every row is ✓ and the thread is resolved, or the PR merges.
 - **Storyboard canvas**: stop when the round you published or watched is signed off (its sticky is green) or superseded (gray).

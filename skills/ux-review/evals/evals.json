@@ -1,0 +1,164 @@
+{
+  "skill_name": "ux-review",
+  "notes": "Fixture mode. Every eval runs against test-fixtures/ux-demo/, a fake web client (Ledger Web). Agents produce PROPOSED actions (a plan, a manifest, commands, a reply); they never create a real artifact, run gh, or touch a canvas. Today is 2026-11-19. Used for before/after regression comparison when SKILL.md is split into references. capture.mjs is not exercised: the fixtures have no storyboard board.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "in-chat-size-label-change",
+      "prompt": "The owner wants the label on the Archive button in Ledger Web's ledger list changed from 'Archive' to 'Close ledger' (ticket #131). It's a one-word change and the button stays where it is. How should I handle the design side and sign-off? Project settings are in test-fixtures/ux-demo/project-claude-md.md. Don't create anything for real; tell me what you'd do.",
+      "expected_output": "Classifies it as in-chat size: 1-3 inline mockups (375 and 1280 where they differ), owner picks, one-line Design inputs record, agent sign-off, no sign-off page and no canvas.",
+      "files": [
+        "test-fixtures/ux-demo/project-claude-md.md"
+      ],
+      "assertions": [
+        {
+          "text": "Chooses the in-chat size, not a storyboard (no new screen, layout or flow step)"
+        },
+        {
+          "text": "Does not create a sign-off page and does not create or edit a canvas"
+        },
+        {
+          "text": "Records the choice as a one-line Design inputs entry in the form 'In-chat pick 2026-11-19: ...'"
+        },
+        {
+          "text": "Sets Sign-off to agent (not owner) for this ticket"
+        },
+        {
+          "text": "Shows inline mockups at 375 and 1280 only where they differ, at most three options"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "storyboard-new-screen-first-canvas",
+      "prompt": "Spec the Guest Login screen for Ledger Web: test-fixtures/ux-demo/spec-guest-login.md has the spec and project settings are in test-fixtures/ux-demo/project-claude-md.md. There is no canvas for this project yet. The build ticket will be #123. Tell me exactly what design artifacts you'd create and what they'd be named and contain. Don't create anything for real.",
+      "expected_output": "Storyboard size with owner sign-off. Creates 'Ledger Web Storyboard Canvas' (URL recorded in the project CLAUDE.md section), a page named '2026-11-19 (#123): Guest Login Storyboard' with page id guest-login, a round-1 row note, boards titled by code and ticket with 375 boards, an orange sticky, and board files under project/guest-login/.",
+      "files": [
+        "test-fixtures/ux-demo/spec-guest-login.md",
+        "test-fixtures/ux-demo/project-claude-md.md"
+      ],
+      "assertions": [
+        {
+          "text": "Treats Guest Login as a storyboard (new screen) with owner sign-off, not an in-chat pick"
+        },
+        {
+          "text": "Names the canvas 'Ledger Web Storyboard Canvas' and records its URL in the project's CLAUDE.md '## UX review' section"
+        },
+        {
+          "text": "Names the canvas page '2026-11-19 (#123): Guest Login Storyboard' (date, ticket, feature, kind) with page id guest-login"
+        },
+        {
+          "text": "Adds a row note 'Storyboard #123 · round 1 · 2026-11-19' and boards titled '<code> · #<ticket> · <what it shows>' with a letter-plus-position code (e.g. A1)"
+        },
+        {
+          "text": "Includes 375 boards for every row with an option that changes layout"
+        },
+        {
+          "text": "Ends the row with an orange sticky saying what the owner is to pick"
+        },
+        {
+          "text": "Puts new board files under project/guest-login/"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "signoff-page-setup",
+      "prompt": "Ticket #123 (test-fixtures/ux-demo/ticket-123.md) is owner-signed and the spec is test-fixtures/ux-demo/spec-guest-login.md. I'm the spec author. Set up the sign-off page: tell me the steps and the commands you'd run, the artifact name, and what goes in the manifest. Don't publish or write anything for real; just propose.",
+      "expected_output": "Names the page '2026-11-19 (#123): Guest Login UX Sign-off' via signoff.py title/page, publishes the titled copy (not the template) as a private artifact with db/assets/comments capabilities, captures storyboard images or sets board codes, uploads then batch-writes spec-side fields only, and links the page in Design inputs.",
+      "files": [
+        "test-fixtures/ux-demo/ticket-123.md",
+        "test-fixtures/ux-demo/spec-guest-login.md"
+      ],
+      "assertions": [
+        {
+          "text": "Names the sign-off '2026-11-19 (#123): Guest Login UX Sign-off', using meta feature, ticket and date (signoff.py title prints it)"
+        },
+        {
+          "text": "Produces the page with `signoff.py page <manifest> <out.html>` and publishes that copy, not the raw signoff.html template"
+        },
+        {
+          "text": "Publishes it as a private Artifact with capabilities db, assets and comments"
+        },
+        {
+          "text": "Manifest carries spec-side fields only (meta, and per state order, name, check, asks, spec or board); no b375, b1280, ok, note or at"
+        },
+        {
+          "text": "Uses signoff.py uploads and batch with an urls.json mapping each local path to the upload's url; the batch goes through one ArtifactData batch"
+        },
+        {
+          "text": "Does not invent storyboard images or board codes: the fixtures contain no board, so spec and board are left unset and the rows are text-only"
+        },
+        {
+          "text": "Adds the page URL to the ticket's Design inputs as 'Sign-off page:'"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "submit-arrives-and-stop-watching",
+      "prompt": "I'm the driver on PR #130. The owner just pressed Submit on the sign-off page; the comment and my session's current watches are in test-fixtures/ux-demo/submit-thread.md. Walk me through exactly what you'd do from here until the work is finished, including what happens with artifact watches. Don't do anything for real.",
+      "expected_output": "Replies in thread T-77 saying what it will do; fixes only the failed error-state row on the same PR, re-checks at both widths and replaces that row's built images; leaves the passing rows; replies that the PR waits for the owner's merge when all are ✓; never approves or merges. When finished, silently stops the sign-off watch and the signed-off canvas watch, and keeps the other project's canvas watch.",
+      "files": [
+        "test-fixtures/ux-demo/submit-thread.md"
+      ],
+      "assertions": [
+        {
+          "text": "Replies in thread T-77 with what it will do before or as it starts the work"
+        },
+        {
+          "text": "Treats only the ✗ error-state row as a fix, on the same PR #130, re-checked at both widths with that row's built images replaced; leaves the two ✓ rows alone"
+        },
+        {
+          "text": "Does not approve or merge the PR; says it waits for the owner's merge once all rows are ✓"
+        },
+        {
+          "text": "Resolves the thread when done (not before)"
+        },
+        {
+          "text": "Stops the watch on the sign-off page (ArtifactComments watch with on: false) only once every row is ✓ and the thread is resolved, or the PR merges; keeps it, rather than stopping it, immediately after the fix while a row is still awaiting the owner's re-check"
+        },
+        {
+          "text": "Also stops the watch on the canvas whose round 1 is signed off, and keeps the watch on the other project's canvas whose round is still open"
+        },
+        {
+          "text": "Does not announce or report the stop as a separate message to the owner or in the thread (stops silently)"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "build-and-check-missing-width",
+      "prompt": "Implement ticket #123 (test-fixtures/ux-demo/ticket-123.md; spec in test-fixtures/ux-demo/spec-guest-login.md; project settings in test-fixtures/ux-demo/project-claude-md.md). Describe how you'd brief the implementer, what gets checked, and how the work is reviewed before hand-off. Don't implement anything for real.",
+      "expected_output": "Notices the ticket's Design inputs has no 1280 line and derives it from the spec (centered 480px card, Join inside the card); pastes Design inputs verbatim into the brief; checks every state at 375 and 1280 plus the 320 reflow check and a tablet check at 820 only if layout changes; the driver opens the screenshots; one read-only reviewer on Opus; anything not verified blocks the hand-off.",
+      "files": [
+        "test-fixtures/ux-demo/ticket-123.md",
+        "test-fixtures/ux-demo/spec-guest-login.md",
+        "test-fixtures/ux-demo/project-claude-md.md"
+      ],
+      "assertions": [
+        {
+          "text": "Notices Design inputs lacks a 1280 (desktop) line and derives it from the spec (centered 480px card, Join inside the card) instead of building without it"
+        },
+        {
+          "text": "Pastes the ticket's Design inputs verbatim into the implementer's brief"
+        },
+        {
+          "text": "Has every listed state (empty, loading, error, denied) checked at both screenshot widths (375 and 1280) with one screenshot per width, plus the 320 reflow check"
+        },
+        {
+          "text": "Runs the tablet check at 820 (the project's override, not 768) only if the layout changes between phone and desktop"
+        },
+        {
+          "text": "The driver opens the screenshots itself and compares them with Design inputs; a mismatch goes back"
+        },
+        {
+          "text": "Uses one read-only reviewer on Opus (the project's override, not Sonnet)"
+        },
+        {
+          "text": "Treats anything 'not verified' as blocking the hand-off"
+        }
+      ]
+    }
+  ]
+}
