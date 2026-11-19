@@ -18,6 +18,12 @@ p{margin:0;color:var(--muted)}
 figure{margin:0;display:grid;gap:4px;min-width:0}
 figcaption{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 figure img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+.zoom{display:block;width:100%;min-height:0;padding:0;background:none;border-radius:6px;cursor:zoom-in}
+.zoom:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+dialog{border:0;padding:0;background:var(--card);color:var(--fg);border-radius:10px;max-width:96vw;max-height:96vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+dialog img{display:block;max-width:96vw;height:auto;cursor:zoom-out}
+dialog .cap{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 6px 6px 14px;background:var(--card);border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
 .empty{border:1px dashed var(--line);border-radius:6px;padding:24px 8px;text-align:center;color:var(--muted);font-size:13px}
 .verdict{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .verdict label{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px}
@@ -35,6 +41,7 @@ button:disabled{opacity:.5;cursor:default}
     <div class="meta" id="meta"></div>
   </header>
   <div id="list" style="display:grid;gap:14px"><p id="loading">Loading states…</p></div>
+  <dialog id="lb" aria-label="Enlarged image"><div class="cap"><span id="lbcap"></span><button type="button" id="lbx">Close</button></div><img id="lbimg" alt=""></dialog>
   <div class="bar"><span id="count"></span><button id="submit" disabled>Submit for review</button><span id="status"></span></div>
 </main>
 <script>
@@ -43,7 +50,7 @@ let db=null, comments=null, rows=[], meta={};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const url=u=>/^https?:\/\//.test(u||"")?u:"";
 const link=(u,t)=>url(u)?`<a href="${esc(url(u))}" target="_blank" rel="noopener">${t}</a>`:"";
-const fig=(cap,src)=>`<figure><figcaption>${cap}</figcaption>${src?`<img src="${esc(src)}" alt="${cap}" loading="lazy">`:`<div class="empty">Not yet</div>`}</figure>`;
+const fig=(cap,src)=>`<figure><figcaption>${cap}</figcaption>${src?`<button type="button" class="zoom" data-full="${esc(src)}" data-cap="${esc(cap)}" aria-label="Enlarge ${esc(cap)}"><img src="${esc(src)}" alt="${esc(cap)}" loading="lazy"></button>`:`<div class="empty">Not yet</div>`}</figure>`;
 const board=r=>r.spec?fig("Storyboard",r.spec):`<figure><figcaption>Storyboard</figcaption><div class="empty">${r.board?(link(meta.canvas,"Board "+esc(r.board))||"Board "+esc(r.board)):"Not yet"}</div></figure>`;
 let note="",busy=false,can="off";
 const built=()=>rows.some(r=>r.b375||r.b1280);
@@ -74,6 +81,8 @@ function render(){
   const n=rows.filter(r=>r.ok).length;$("count").textContent=`${n} of ${rows.length} match`;
   updateSubmit();
 }
+document.addEventListener("click",e=>{const z=e.target.closest&&e.target.closest(".zoom");if(!z)return;$("lbimg").src=z.dataset.full;$("lbimg").alt=z.dataset.cap;$("lbcap").textContent=z.dataset.cap;$("lb").showModal();});
+$("lb").addEventListener("click",()=>$("lb").close());
 document.addEventListener("change",e=>{const id=e.target.dataset.ok;if(id&&db)db.doc("states/"+id).update({ok:e.target.checked,at:Date.now()}).catch(()=>{});});
 document.addEventListener("focusout",e=>{const id=e.target.dataset&&e.target.dataset.note;if(id&&db)db.doc("states/"+id).update({note:e.target.value.trim(),at:Date.now()}).catch(()=>{});});
 (async()=>{

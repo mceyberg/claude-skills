@@ -2,6 +2,14 @@
 
 Versions are the plugin's `version` in `plugin.json`.
 
+## 0.5.0
+- `ux-review`: SKILL.md split for progressive disclosure. The canvas conventions move to `references/storyboard-canvas.md` and the sign-off page and After Submit steps to `references/signoff-page.md`; Settings, sizes, naming, Design inputs, Build and check and Stop watching stay in SKILL.md. Added fixture-mode evals and `test-fixtures/ux-demo/`; a before/after run showed no regression.
+- `ux-review`: Stop watching now says to keep the watch while waiting for the owner and stop only when the work is done.
+- `ux-review`: sign-off page images expand on click (click or Esc to close).
+- `ux-review`: storyboard and sign-off pages are named `YYYY-MM-DD (#<ticket>): <Feature> Storyboard|UX Sign-off`; the canvas is `<Project> Storyboard Canvas`. `signoff.py title` and `signoff.py page` produce the name and a titled copy of the page; `batch` derives `meta.title` from `meta.feature`, `meta.ticket` and `meta.date`.
+- `ux-review`: sessions stop watching the sign-off page and the storyboard canvas when their work on it is done, so later comments don't wake them.
+- `ux-review`: folder convention (canvas in `<Project>`, sign-offs in `<Project> / Design Sign-offs`); the agent files artifacts there when the Artifact tool supports it, and otherwise says nothing about folders.
+
 ## 0.4.0
 - Move the plugin to the repo root: `skills/`, `hooks/` and `.claude-plugin/` (was `.claude/plugins/personal/`). The marketplace entry now uses `"source": "./"`.
 - `plugin.json` lists every skill and adds `repository`, `license` and `keywords`.

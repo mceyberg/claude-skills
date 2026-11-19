@@ -21,6 +21,7 @@ The repo root *is* the plugin (the marketplace entry uses `"source": "./"`).
 .claude-plugin/plugin.json               plugin manifest — `version` is CI-enforced; lists every skill
 hooks/hooks.json                         PostToolUse hook wiring
 skills/<skill>/SKILL.md                  skill instructions (the actual deliverable)
+skills/<skill>/references/*.md           detail loaded on demand from SKILL.md (progressive disclosure)
 skills/<skill>/scripts/*.py              skill runtime
 skills/<skill>/assets/                   skill files used as-is (ux-review: capture.mjs, signoff.*)
 skills/<skill>/evals/*.json              eval definitions (not shipped behaviour)
