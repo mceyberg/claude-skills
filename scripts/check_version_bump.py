@@ -17,8 +17,11 @@ import re
 import subprocess
 import sys
 
-PLUGIN_DIR = ".claude/plugins/personal"
-MANIFEST = f"{PLUGIN_DIR}/.claude-plugin/plugin.json"
+# The plugin lives at the repo root; these paths are what users receive.
+MANIFEST = ".claude-plugin/plugin.json"
+SHIPPED = ("skills", "hooks", MANIFEST)
+# Before 0.4.0 the plugin lived here. Read the base version from it when the new path is absent.
+LEGACY_MANIFEST = ".claude/plugins/personal/.claude-plugin/plugin.json"
 # Test fixtures, not shipped behaviour — churn here doesn't require a bump.
 EXCLUDE = re.compile(r"/evals/")
 
@@ -37,7 +40,7 @@ def parse(v, where):
 
 
 def version_at(ref):
-    blob = run("git", "show", f"{ref}:{MANIFEST}")
+    blob = run("git", "show", f"{ref}:{MANIFEST}") or run("git", "show", f"{ref}:{LEGACY_MANIFEST}")
     if not blob.strip():
         return None  # manifest didn't exist on base -> new plugin
     return parse(json.loads(blob)["version"], f"{ref}")
@@ -49,7 +52,7 @@ def current_version():
 
 
 def content_changed(base):
-    changed = run("git", "diff", "--name-only", f"{base}...HEAD", "--", PLUGIN_DIR)
+    changed = run("git", "diff", "--name-only", f"{base}...HEAD", "--", *SHIPPED)
     return [p for p in changed.splitlines() if p and not EXCLUDE.search(p)]
 
 

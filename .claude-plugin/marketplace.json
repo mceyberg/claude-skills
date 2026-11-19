@@ -1,16 +1,18 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "mceyberg",
-  "description": "GitHub project tracking, cross-agent messaging and UX review skills for Claude Code",
+  "description": "Skills that keep a record of agent work outside the chat: tracked GitHub issues, session handoffs, and UI sign-off.",
   "owner": {
-    "name": "Mark Eyberg"
+    "name": "Mark Eyberg",
+    "url": "https://mark.eyberg.io"
   },
   "plugins": [
     {
-      "name": "personal-skills",
-      "description": "GitHub project tracking, cross-session agent messaging and UX review",
-      "source": "./.claude/plugins/personal",
-      "category": "productivity"
+      "name": "agent-workflows",
+      "description": "GitHub project tracking, cross-session agent messaging and UX review.",
+      "source": "./",
+      "category": "productivity",
+      "keywords": ["github-projects", "issue-tracking", "handoff", "multi-agent", "ux-review"]
     }
   ]
 }

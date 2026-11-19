@@ -1,0 +1,18 @@
+{
+  "name": "agent-workflows",
+  "version": "0.4.0",
+  "description": "Skills that keep a record of agent work outside the chat: tracked GitHub issues, session handoffs, and UI sign-off.",
+  "author": {
+    "name": "Mark Eyberg",
+    "url": "https://mark.eyberg.io"
+  },
+  "homepage": "https://github.com/mceyberg/claude-skills",
+  "repository": "https://github.com/mceyberg/claude-skills",
+  "license": "MIT",
+  "keywords": ["github-projects", "issue-tracking", "handoff", "multi-agent", "ux-review"],
+  "skills": [
+    "./skills/github-project-tracking",
+    "./skills/agent-messaging",
+    "./skills/ux-review"
+  ]
+}
