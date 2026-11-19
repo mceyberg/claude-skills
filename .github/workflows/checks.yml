@@ -1,0 +1,21 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  selftests:
+    runs-on: ubuntu-24.04  # setup-python has no 3.8 build on newer runners
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.8"
+      - run: python3 scripts/test_check_version_bump.py
+      - run: python3 skills/github-project-tracking/scripts/ghp.py selftest
+      - run: python3 skills/ux-review/assets/signoff.py selftest

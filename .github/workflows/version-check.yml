@@ -3,7 +3,9 @@ name: version-check
 on:
   pull_request:
     paths:
-      - ".claude/plugins/personal/**"
+      - "skills/**"
+      - "hooks/**"
+      - ".claude-plugin/**"
 
 jobs:
   semver-bump:

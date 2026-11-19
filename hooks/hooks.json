@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ${CLAUDE_PLUGIN_ROOT}/skills/github-project-tracking/scripts/plan-hook.py",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/github-project-tracking/scripts/plan-hook.py\"",
             "timeout": 10
           }
         ]
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ${CLAUDE_PLUGIN_ROOT}/skills/github-project-tracking/scripts/plan-hook.py",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/github-project-tracking/scripts/plan-hook.py\"",
             "timeout": 10
           }
         ]

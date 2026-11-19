@@ -1,0 +1,24 @@
+name: Bug
+description: A skill or script does the wrong thing
+labels: [bug]
+body:
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The shortest steps that show the problem. Put these before any analysis.
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version
+      description: From `claude plugin list`
+  - type: input
+    id: env
+    attributes:
+      label: Claude Code, gh and python3 versions

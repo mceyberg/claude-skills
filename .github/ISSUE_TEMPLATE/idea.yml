@@ -1,0 +1,10 @@
+name: Idea or feedback
+description: A change to an existing skill
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: Describe the problem, not a rewritten skill. Check SCOPE.md first.
+    validations: {required: true}
