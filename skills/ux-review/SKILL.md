@@ -17,7 +17,7 @@ A `## UX review` section in the project's `CLAUDE.md` overrides any row. Keys: `
 
 | Setting | Default |
 |---|---|
-| canvas | created on the first storyboard: a Design canvas named "<Project> Storyboard Canvas", set up per Canvas below; write its URL into the project's `CLAUDE.md` section |
+| canvas | created on the first storyboard: a Design canvas named `<Project> Storyboard Canvas`, set up per Canvas below; write its URL into the project's `CLAUDE.md` section |
 | artifact folders | the canvas in the root folder `<Project>`; sign-off pages in `<Project> / Design Sign-offs` (see Names and folders) |
 | screenshot widths | 375 (phones are 360-414) and 1280 (the narrowest common desktop) |
 | reflow width | 320, no screenshot: nothing scrolls sideways or is clipped (WCAG 1.4.10) |
@@ -44,8 +44,8 @@ Every storyboard page and sign-off page is named `YYYY-MM-DD (#<ticket>): <Featu
 ## Canvas
 
 - **Page**: one per feature, named per Names and folders (kind `Storyboard`); page id = the spec's slug. No spec yet: the ticket is the epic's, and the page keeps its name when the spec lands.
-- **Row**: one per storyboard round, a `title1` note "Storyboard #<ticket> · round <n> · <date>".
-- **Board**: "<code> · #<build ticket> · <what it shows>". Code = a letter for the round plus a position, unique within the page. Ticket is "#?" until tickets exist; filing them updates the titles.
+- **Row**: one per storyboard round, a `title1` note `Storyboard #<ticket> · round <n> · <date>`.
+- **Board**: `<code> · #<build ticket> · <what it shows>`. Code = a letter for the round plus a position, unique within the page. Ticket is "#?" until tickets exist; filing them updates the titles.
 - **Sticky** at the end of each row: orange while the owner picks (what to pick), green once chosen (decisions and the tickets they went to), gray when a later round supersedes it.
 - Every row with an option that changes layout includes 375 boards.
 - New board files go in `project/<page-id>/`.
@@ -94,3 +94,12 @@ One page per owner-signed UI ticket. The spec author creates it when filing the 
 - **Submit arrives:** reply in the thread with what you will do. Each ✗ becomes a fix on the same PR, re-checked at both widths, with that row's built images replaced. All ✓: reply that the PR waits for the owner's merge. Resolve the thread when done.
 - **Nobody watching:** the next run reads unresolved threads (`ArtifactComments read`) and `states`, and acts the same way.
 - The merge stays the sign-off. Submit never approves or merges.
+
+## Stop watching
+
+Publishing or watching an artifact subscribes this session, and a comment sent to Claude wakes every session that watches it. When your work on an artifact is done, stop watching it, without announcing it: `ArtifactComments` `watch` with `on: false` and the artifact's URL. This covers both artifacts this skill makes:
+
+- **Sign-off page**: stop when every row is ✓ and the thread is resolved, or the PR merges.
+- **Storyboard canvas**: stop when the round you published or watched is signed off (its sticky is green) or superseded (gray).
+
+Only the main session holds a watch, not a subagent, so the driver does it.

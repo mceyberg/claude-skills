@@ -5,6 +5,7 @@ Versions are the plugin's `version` in `plugin.json`.
 ## 0.5.0
 - `ux-review`: sign-off page images expand on click (click or Esc to close).
 - `ux-review`: storyboard and sign-off pages are named `YYYY-MM-DD (#<ticket>): <Feature> Storyboard|UX Sign-off`; the canvas is `<Project> Storyboard Canvas`. `signoff.py title` and `signoff.py page` produce the name and a titled copy of the page; `batch` derives `meta.title` from `meta.feature`, `meta.ticket` and `meta.date`.
+- `ux-review`: sessions stop watching the sign-off page and the storyboard canvas when their work on it is done, so later comments don't wake them.
 - `ux-review`: folder convention (canvas in `<Project>`, sign-offs in `<Project> / Design Sign-offs`); the agent files artifacts there when the Artifact tool supports it, and otherwise says nothing about folders.
 
 ## 0.4.0
