@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   selftests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # setup-python has no 3.8 build on newer runners
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
