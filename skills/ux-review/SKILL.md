@@ -13,11 +13,12 @@ Covers how a design is shown, recorded and checked. It never says how to design 
 
 ## Settings
 
-A `## UX review` section in the project's `CLAUDE.md` overrides any row. Keys: `canvas`, `screenshot widths`, `reflow width`, `tablet width`, `ui paths`, `design reviewer model`, `design inputs location`.
+A `## UX review` section in the project's `CLAUDE.md` overrides any row. Keys: `canvas`, `artifact folders`, `screenshot widths`, `reflow width`, `tablet width`, `ui paths`, `design reviewer model`, `design inputs location`.
 
 | Setting | Default |
 |---|---|
-| canvas | created on the first storyboard: a Design canvas named "<Project> Design Canvas", set up per Canvas below; write its URL into the project's `CLAUDE.md` section |
+| canvas | created on the first storyboard: a Design canvas named "<Project> Storyboard Canvas", set up per Canvas below; write its URL into the project's `CLAUDE.md` section |
+| artifact folders | the canvas in the root folder `<Project>`; sign-off pages in `<Project> / Design Sign-offs` (see Names and folders) |
 | screenshot widths | 375 (phones are 360-414) and 1280 (the narrowest common desktop) |
 | reflow width | 320, no screenshot: nothing scrolls sideways or is clipped (WCAG 1.4.10) |
 | tablet width | 768, only for a screen whose layout changes between phone and desktop |
@@ -32,9 +33,17 @@ A `## UX review` section in the project's `CLAUDE.md` overrides any row. Keys: `
 
 The owner can move a ticket up or down a size by saying so; `Sign-off:` records the result.
 
+## Names and folders
+
+Every storyboard page and sign-off page is named `YYYY-MM-DD (#<ticket>): <Feature> <Kind>`, so a list of artifacts reads as a list of tickets: `2026-11-17 (#123): Guest Login Storyboard`, `2026-11-17 (#123): Guest Login UX Sign-off`. The date is the day it was created, the ticket is the one that owns it (the epic until a UI ticket exists), and Kind is `Storyboard` or `UX Sign-off`.
+
+- The canvas, the parent of all storyboard pages, is `<Project> Storyboard Canvas`, in the root folder `<Project>`.
+- Sign-off pages go in the folder `<Project> / Design Sign-offs`.
+- Put each new artifact in its folder if the Artifact tool offers a way to (a folder parameter or action). If it doesn't, carry on and don't mention folders.
+
 ## Canvas
 
-- **Page**: one per feature, "<Feature> · <spec file date and slug>"; page id = slug. No spec yet: "<Feature> · epic #<n>", renamed when the spec lands.
+- **Page**: one per feature, named per Names and folders (kind `Storyboard`); page id = the spec's slug. No spec yet: the ticket is the epic's, and the page keeps its name when the spec lands.
 - **Row**: one per storyboard round, a `title1` note "Storyboard #<ticket> · round <n> · <date>".
 - **Board**: "<code> · #<build ticket> · <what it shows>". Code = a letter for the round plus a position, unique within the page. Ticket is "#?" until tickets exist; filing them updates the titles.
 - **Sticky** at the end of each row: orange while the owner picks (what to pick), green once chosen (decisions and the tickets they went to), gray when a later round supersedes it.
@@ -70,9 +79,11 @@ The owner can move a ticket up or down a size by saying so; `Sign-off:` records 
 
 One page per owner-signed UI ticket. The spec author creates it when filing the ticket and links it in Design inputs. A run that picks up an owner-signed ticket without one creates it from the Design inputs sources and says so on the ticket.
 
-- Publish `assets/signoff.html` first, as a private Artifact with `capabilities: {db: {}, assets: {}, comments: {}}`; uploads need its url. Later sides write to its database, never rebuild it.
+- Name it per Names and folders. Set `meta.feature`, `meta.ticket` and optionally `meta.date` (default today) in the manifest; `python3 assets/signoff.py title <manifest.json>` prints the name, and `python3 assets/signoff.py page <manifest.json> <out.html>` writes a copy of `signoff.html` with that name as its `<title>`.
+- Publish that copy first (not the template), as a private Artifact with `capabilities: {db: {}, assets: {}, comments: {}}`; uploads need its url. Later sides write to its database, never rebuild it.
 - Storyboard images: `node assets/capture.mjs <board.dc.html> <width> <height> <out.png> [x,y ...]` (Node 22+, Google Chrome or `$CHROME`; clicks reach the state to show). The board's folder needs `support.js` = the canvas type's `artifact-type/dc-runtime.js` (read both with the Artifact tool). It exits 1 and writes no file if the board doesn't render or throws; then leave `spec` empty and set `board` to its code.
-- Upload images with the Artifact tool (`asset: true`, `file_paths`). Write a manifest (`python3 assets/signoff.py` with no args prints its shape). `signoff.py uploads <manifest.json>` lists the files to upload; `signoff.py batch <manifest.json> <urls.json> [<versions.json>]` prints the `writes` for one `ArtifactData` `batch`. `urls.json` maps each local path to the `url` its upload returned, exactly as given.
+- Upload images with the Artifact tool (`asset: true`, `file_paths`). Write a manifest (`python3 assets/signoff.py` with no args prints its shape); `batch` derives `meta.title` from `feature`, `ticket` and `date`. `signoff.py uploads <manifest.json>` lists the files to upload; `signoff.py batch <manifest.json> <urls.json> [<versions.json>]` prints the `writes` for one `ArtifactData` `batch`. `urls.json` maps each local path to the `url` its upload returned, exactly as given.
+- The page shows each screenshot as a thumbnail; clicking one opens it enlarged, and a click or Esc closes it.
 - Spec side (spec author): `meta/page`, and per state `order`, `name`, `check`, `asks`, `spec` or `board`. Built side (implementer's driver): `b375`, `b1280`, and `pr`/`preview` in `meta/page`. `ok`, `note`, `at` belong to the owner and are rejected.
 - Before a built-side batch, run `ArtifactData list` on `states` and `get` on `meta/page`, and put each existing doc's version in `versions.json` (`"states/<id>"`, `"meta/page"`); an unlisted doc is written with `set`, which fails if it exists. Re-running any side (e.g. after a partial failure) needs it too.
 - Submit stays disabled ("Nothing built yet") until a row has `b375` or `b1280`. With no agent watching, it posts a plain comment saying no agent was woken.

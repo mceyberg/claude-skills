@@ -10,17 +10,22 @@
       versions.json: {"<collection>/<doc_id>": <int version>}, e.g.
                      {"states/menu": 3, "meta/page": 2}. A doc listed there gets
                      op "update" with if_version; a doc not listed gets op "set".
+  signoff.py title <manifest.json>
+      Print the artifact/page name: "YYYY-MM-DD (#<ticket>): <feature> UX Sign-off".
+  signoff.py page <manifest.json> <out.html>
+      Write a copy of signoff.html whose <title> is that name. Publish the copy.
   signoff.py selftest
 
-Manifest: {"meta": {title, ticket, spec, canvas, board?, pr?, preview?},
+Manifest: {"meta": {feature, ticket, date?, spec, canvas, board?, pr?, preview?},
            "states": [{"id", "order"?, "name"?, "check"?, "asks"?, "spec"?,
                        "board"?, "b375"?, "b1280"?}]}
 Re-pushing a side for docs that already exist needs versions.json: a `set` on
 an existing doc is refused. Only fields present are written, so spec side and built side never overwrite
 each other. A state value starting with /_blob/, http:// or https:// is passed through.
 Owner-side fields (ok, note, at) are rejected. meta.spec is a text path.
+meta.title is derived from feature, ticket and date (default: today) whenever feature is present.
 """
-import json, os, subprocess, sys, tempfile
+import datetime, json, os, re, subprocess, sys, tempfile
 
 STATE_FIELDS = ["order", "name", "check", "asks", "spec", "board", "b375", "b1280"]
 IMAGES = ["spec", "b375", "b1280"]
@@ -29,6 +34,27 @@ OWNER = ["ok", "note", "at"]
 
 def die(msg):
     sys.exit("signoff: " + msg)
+
+
+def signoff_title(meta):
+    """"2026-11-17 (#123): Guest Login UX Sign-off". Needs feature and a numeric ticket."""
+    feature = str(meta.get("feature", "")).strip()
+    ticket = str(meta.get("ticket", "")).lstrip("#").strip()
+    if not feature or not ticket.isdigit():
+        die("meta needs `feature` and a numeric `ticket` to name the sign-off")
+    date = str(meta.get("date") or datetime.date.today().isoformat())
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+        die("meta.date must be YYYY-MM-DD, got %r" % date)
+    return "%s (#%s): %s UX Sign-off" % (date, ticket, feature)
+
+
+def page_html(manifest, template):
+    name = signoff_title(manifest.get("meta", {}))
+    esc = name.replace("&", "&amp;").replace("<", "&lt;")
+    out, n = re.subn(r"<title>.*?</title>", lambda m: "<title>%s</title>" % esc, template, count=1)
+    if n != 1:
+        die("signoff.html has no <title>")
+    return out
 
 
 def is_local(v):
@@ -49,7 +75,10 @@ def build_writes(manifest, urls, versions):
     docs = []
     meta = manifest.get("meta")
     if meta:
-        docs.append(("meta", "page", dict(meta)))
+        meta = dict(meta)
+        if "feature" in meta:
+            meta["title"] = signoff_title(meta)
+        docs.append(("meta", "page", meta))
     for s in manifest.get("states", []):
         if "id" not in s:
             die("state without id: %r" % (s,))
@@ -90,12 +119,18 @@ def main(argv):
     elif argv[:1] == ["batch"] and len(argv) in (3, 4):
         v = load(argv[3]) if len(argv) == 4 else {}
         print(json.dumps(build_writes(load(argv[1]), load(argv[2]), v), indent=2))
+    elif argv[:1] == ["title"] and len(argv) == 2:
+        print(signoff_title(load(argv[1]).get("meta", {})))
+    elif argv[:1] == ["page"] and len(argv) == 3:
+        tpl = os.path.join(os.path.dirname(os.path.abspath(__file__)), "signoff.html")
+        with open(tpl) as f, open(argv[2], "w") as o:
+            o.write(page_html(load(argv[1]), f.read()))
     else:
         sys.exit(__doc__)
 
 
 def selftest():
-    spec = {"meta": {"title": "T", "ticket": 1, "spec": "docs/s.md", "canvas": "https://c"},
+    spec = {"meta": {"feature": "Guest Login", "date": "2026-11-17", "ticket": 1, "spec": "docs/s.md", "canvas": "https://c"},
             "states": [{"id": "menu", "order": 1, "name": "Menu", "check": "c", "asks": "a",
                         "spec": "shots/menu.png"},
                        {"id": "board", "order": 2, "name": "B", "board": "A1", "spec": "http://x/y.png"}]}
@@ -107,6 +142,17 @@ def selftest():
     assert by[("states", "board")]["data"]["spec"] == "http://x/y.png"  # pass-through
     assert by[("meta", "page")]["data"]["spec"] == "docs/s.md"  # meta spec is text
     assert uploads(spec) == ["shots/menu.png"]
+    assert by[("meta", "page")]["data"]["title"] == "2026-11-17 (#1): Guest Login UX Sign-off"
+    assert signoff_title({"feature": "X", "ticket": "#42", "date": "2026-01-02"}) == "2026-01-02 (#42): X UX Sign-off"
+    html = page_html(spec, "<title>Design Sign-off</title><main>")
+    assert html == "<title>2026-11-17 (#1): Guest Login UX Sign-off</title><main>", html
+    for bad in ({"ticket": 1}, {"feature": "X"}, {"feature": "X", "ticket": "abc"},
+                {"feature": "X", "ticket": 1, "date": "11/17/2026"}):
+        try:
+            signoff_title(bad)
+            raise AssertionError("accepted %r" % bad)
+        except SystemExit:
+            pass
 
     built = {"states": [{"id": "menu", "b375": "a.png", "b1280": "/_blob/z"}]}
     u2 = {"a.png": "/_blob/a"}

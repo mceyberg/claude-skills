@@ -1,6 +1,6 @@
 {
   "name": "agent-workflows",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Skills that keep a record of agent work outside the chat: tracked GitHub issues, session handoffs, and UI sign-off.",
   "author": {
     "name": "Mark Eyberg",
