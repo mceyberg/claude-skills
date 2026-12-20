@@ -159,6 +159,29 @@
           "text": "Treats anything 'not verified' as blocking the hand-off"
         }
       ]
+    },
+    {
+      "id": 6,
+      "name": "built-signoff-new-card-on-existing-page",
+      "prompt": "Ticket #140 adds a 'Recent imports' card to Ledger Web's existing dashboard page, made from the kit's existing card, list row and button components. Nothing else on the page changes. How should I handle the design side and sign-off? Project settings are in test-fixtures/ux-demo/project-claude-md.md. Don't create anything for real; tell me what you'd do.",
+      "expected_output": "Classifies it as built sign-off: an in-chat pick of 1-3 inline mockups, then build, then owner sign-off on built screenshots via a sign-off page. No storyboard canvas.",
+      "files": [
+        "test-fixtures/ux-demo/project-claude-md.md"
+      ],
+      "assertions": [
+        {
+          "text": "Chooses the built sign-off size, neither a storyboard nor in-chat with agent sign-off (a new card on an existing page, from kit components)"
+        },
+        {
+          "text": "Does not create or edit a storyboard canvas"
+        },
+        {
+          "text": "Shows 1-3 inline mockups for the owner to pick before building"
+        },
+        {
+          "text": "Sets Sign-off to owner and plans a sign-off page with the built screenshots"
+        }
+      ]
     }
   ]
 }

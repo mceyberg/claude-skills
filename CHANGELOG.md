@@ -2,6 +2,9 @@
 
 Versions are the plugin's `version` in `plugin.json`.
 
+## 0.5.1
+- `ux-review`: a third size, **built sign-off**, for a new section, card or state on an existing page made from kit components: an in-chat pick, then owner sign-off on built screenshots, with no canvas. Storyboards are now only for a new page or a new multi-step flow. This came from eyberg.co's email intake, where the real gaps showed up only on the build.
+
 ## 0.5.0
 - `ux-review`: SKILL.md split for progressive disclosure. The canvas conventions move to `references/storyboard-canvas.md` and the sign-off page and After Submit steps to `references/signoff-page.md`; Settings, sizes, naming, Design inputs, Build and check and Stop watching stay in SKILL.md. Added fixture-mode evals and `test-fixtures/ux-demo/`; a before/after run showed no regression.
 - `ux-review`: Stop watching now says to keep the watch while waiting for the owner and stop only when the work is done.
