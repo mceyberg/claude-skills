@@ -26,9 +26,10 @@ A `## UX review` section in the project's `CLAUDE.md` overrides any row. Keys: `
 | design reviewer model | Sonnet |
 | design inputs location | a `## Design inputs` section in the ticket body, after "Done when" |
 
-## Two sizes
+## Three sizes
 
-- **Storyboard**: the change adds a new screen, a new layout or a new step in a flow. Owner sign-off, and a sign-off page. Read `references/storyboard-canvas.md` to make the canvas page, and `references/signoff-page.md` to build the sign-off page and to handle the owner's Submit.
+- **Storyboard**: the change adds a new page or a new multi-step flow. Owner sign-off, and a sign-off page. Read `references/storyboard-canvas.md` to make the canvas page, and `references/signoff-page.md` to build the sign-off page and to handle the owner's Submit.
+- **Built sign-off**: the change adds a new section, card or state to an existing page, assembled from the kit's existing components. Show 1-3 inline mockups and let the owner pick one, as for in-chat; then build it, and the owner signs off on the built screenshots on a sign-off page (`references/signoff-page.md`). No canvas: gaps show up on the real build, not on a board.
 - **In-chat**: everything else. Show 1-3 inline mockups (375 and 1280 where they differ); the owner picks one. Design inputs record it in one line ("In-chat pick 2026-11-15: option B, ⋯ menu row greyed with reason below"). Agent sign-off, no sign-off page.
 
 The owner can move a ticket up or down a size by saying so; `Sign-off:` records the result.
@@ -51,7 +52,7 @@ Every storyboard page and sign-off page is named `YYYY-MM-DD (#<ticket>): <Featu
 - 1280 (desktop): <what it shows>
 - States: <empty, loading, error, denied, ...>
 - Reached from: <click path from Home>
-- Sign-off: agent | owner (owner for a new screen, layout or flow step)
+- Sign-off: agent | owner (owner for a storyboard or a built sign-off)
 - Sign-off page: <artifact URL> (owner sign-off only)
 ```
 
