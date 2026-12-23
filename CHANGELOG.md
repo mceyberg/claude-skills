@@ -2,6 +2,9 @@
 
 Versions are the plugin's `version` in `plugin.json`.
 
+## 0.5.2
+- `ux-review`: an iOS Simulator pass for changes to text fields, focus, page height, fixed bars, or shared button and field styles (`references/ios-check.md`): what to check, and which simulator quirks aren't bugs. This came from eyberg.co, where a desktop window at 375 missed wrong keypads, hidden bars and controls running off their card.
+
 ## 0.5.1
 - `ux-review`: a third size, **built sign-off**, for a new section, card or state on an existing page made from kit components: an in-chat pick, then owner sign-off on built screenshots, with no canvas. Storyboards are now only for a new page or a new multi-step flow. This came from eyberg.co's email intake, where the real gaps showed up only on the build.
 
