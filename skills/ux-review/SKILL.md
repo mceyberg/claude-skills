@@ -13,12 +13,13 @@ Covers how a design is shown, recorded and checked. It never says how to design 
 
 ## Settings
 
-A `## UX review` section in the project's `CLAUDE.md` overrides any row. Keys: `canvas`, `artifact folders`, `screenshot widths`, `reflow width`, `tablet width`, `ui paths`, `design reviewer model`, `design inputs location`.
+A `## UX review` section in the project's `CLAUDE.md` overrides any row. Keys: `canvas`, `older canvases`, `artifact folders`, `screenshot widths`, `reflow width`, `tablet width`, `ui paths`, `design reviewer model`, `design inputs location`.
 
 | Setting | Default |
 |---|---|
-| canvas | created on the first storyboard: a Design canvas named `<Project> Storyboard Canvas`, set up per Canvas below; write its URL into the project's `CLAUDE.md` section |
-| artifact folders | the canvas in the root folder `<Project>`; sign-off pages in `<Project> / Design Sign-offs` (see Names and folders) |
+| canvas | the active canvas's URL. Created on the first storyboard: a Design canvas named `<Project> Storyboard Canvas`, set up per `references/storyboard-canvas.md`; write its URL into the project's `CLAUDE.md` section |
+| older canvases | none; filled in when a new canvas takes over |
+| artifact folders | canvases in the root folder `<Project>`; sign-off pages in `<Project> / Design Sign-offs` (see Names and folders) |
 | screenshot widths | 375 (phones are 360-414) and 1280 (the narrowest common desktop) |
 | reflow width | 320, no screenshot: nothing scrolls sideways or is clipped (WCAG 1.4.10) |
 | tablet width | 768, only for a screen whose layout changes between phone and desktop |
@@ -38,7 +39,7 @@ The owner can move a ticket up or down a size by saying so; `Sign-off:` records 
 
 Every storyboard page and sign-off page is named `YYYY-MM-DD (#<ticket>): <Feature> <Kind>`, so a list of artifacts reads as a list of tickets: `2026-11-17 (#123): Guest Login Storyboard`, `2026-11-17 (#123): Guest Login UX Sign-off`. The date is the day it was created, the ticket is the one that owns it (the epic until a UI ticket exists), and Kind is `Storyboard` or `UX Sign-off`.
 
-- The canvas, the parent of all storyboard pages, is `<Project> Storyboard Canvas`, in the root folder `<Project>`.
+- Canvases, the parents of storyboard pages, are `<Project> Storyboard Canvas`, then `<Project> Storyboard Canvas 2`, `3` and so on, in the root folder `<Project>`. One is active at a time (`references/storyboard-canvas.md`).
 - Sign-off pages go in the folder `<Project> / Design Sign-offs`.
 - Put each new artifact in its folder if the Artifact tool offers a way to (a folder parameter or action). If it doesn't, carry on and don't mention folders.
 
