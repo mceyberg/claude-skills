@@ -63,6 +63,7 @@ Every storyboard page and sign-off page is named `YYYY-MM-DD (#<ticket>): <Featu
 ## Build and check
 
 - Paste the ticket's Design inputs verbatim into the implementer's brief. It reads every source before writing UI, checks every listed state at both screenshot widths (no overlap, clipping or sideways scroll), saves one screenshot per width, runs the reflow check, runs the tablet check when it applies, and lists anything it could not verify.
+- A change to text fields, focus, page height, fixed bars, or shared button and field styles also gets a pass in the iOS Simulator: read `references/ios-check.md`.
 - The driver opens those screenshots itself and compares them with the Design inputs. A mismatch goes back.
 - One read-only reviewer on the configured model gets the screenshots and Design inputs and lists every mismatch in hierarchy, spacing, contrast, touch targets (44px) and states at both widths.
 - Anything "not verified" blocks the hand-off.

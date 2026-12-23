@@ -182,6 +182,32 @@
           "text": "Sets Sign-off to owner and plans a sign-off page with the built screenshots"
         }
       ]
+    },
+    {
+      "id": 7,
+      "name": "ios-check-money-field-in-sheet",
+      "prompt": "Ticket #142 adds an Amount field (dollars and cents) and a Paid by dropdown to Ledger Web's existing 'Add payment' sheet, whose Save button is fixed to the bottom on phones. The build is done and I have screenshots at 375 and 1280 from desktop Chrome that match the Design inputs. This machine has the iOS Simulator. What is left to check before the hand-off, and how? Project settings are in test-fixtures/ux-demo/project-claude-md.md. Don't run anything for real; tell me what you'd do.",
+      "expected_output": "Says the desktop screenshots are not enough and plans a short iOS Simulator pass on the keyboard, the dropdown and the fixed Save button, with what to report.",
+      "files": [
+        "test-fixtures/ux-demo/project-claude-md.md"
+      ],
+      "assertions": [
+        {
+          "text": "Plans a pass in the iOS Simulator and does not treat a 375px desktop window as covering it"
+        },
+        {
+          "text": "Checks that Amount opens a keypad with a decimal point"
+        },
+        {
+          "text": "Checks that the fixed Save button comes back after the keyboard closes"
+        },
+        {
+          "text": "Checks that no menu opens by itself when the sheet opens"
+        },
+        {
+          "text": "Repeats a failure step by step before filing it, or names simulator timing as a false alarm"
+        }
+      ]
     }
   ]
 }
