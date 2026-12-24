@@ -2,6 +2,9 @@
 
 Versions are the plugin's `version` in `plugin.json`.
 
+## 0.5.3
+- `ux-review`: one active storyboard canvas per project; once it holds 10 storyboard pages the next storyboard starts `<Project> Storyboard Canvas 2`, and older canvases are kept and listed in `CLAUDE.md`. A single ever-growing canvas gets expensive to read.
+
 ## 0.5.2
 - `ux-review`: an iOS Simulator pass for changes to text fields, focus, page height, fixed bars, or shared button and field styles (`references/ios-check.md`): what to check, and which simulator quirks aren't bugs. This came from eyberg.co, where a desktop window at 375 missed wrong keypads, hidden bars and controls running off their card.
 
