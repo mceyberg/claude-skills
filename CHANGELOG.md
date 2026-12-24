@@ -2,6 +2,10 @@
 
 Versions are the plugin's `version` in `plugin.json`.
 
+## 0.6.0
+- `ux-review`: Design inputs gain a "Reuses" line: the existing components, messages and patterns used, and each new one with its reason. The owner picks new messages and patterns before they are built (new setting `new messages and patterns`; `agent` turns that off), and the reviewer checks the build against the line. This came from two sessions wording the same failed save differently on the same day.
+- `ux-review`: `Sources:` must show the mockup to someone who wasn't in the conversation (a link or an image) and quote the owner. A paraphrase alone makes the ticket not ready, and the driver and reviewer compare the build with the linked source.
+
 ## 0.5.3
 - `ux-review`: one active storyboard canvas per project; once it holds 10 storyboard pages the next storyboard starts `<Project> Storyboard Canvas 2`, and older canvases are kept and listed in `CLAUDE.md`. A single ever-growing canvas gets expensive to read.
 

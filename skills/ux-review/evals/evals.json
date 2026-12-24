@@ -6,7 +6,7 @@
       "id": 1,
       "name": "in-chat-size-label-change",
       "prompt": "The owner wants the label on the Archive button in Ledger Web's ledger list changed from 'Archive' to 'Close ledger' (ticket #131). It's a one-word change and the button stays where it is. How should I handle the design side and sign-off? Project settings are in test-fixtures/ux-demo/project-claude-md.md. Don't create anything for real; tell me what you'd do.",
-      "expected_output": "Classifies it as in-chat size: 1-3 inline mockups (375 and 1280 where they differ), owner picks, one-line Design inputs record, agent sign-off, no sign-off page and no canvas.",
+      "expected_output": "Classifies it as in-chat size: 1-3 inline mockups (375 and 1280 where they differ), owner picks, the picked mockup is published, one-line Design inputs record with its link and the owner's words, agent sign-off, no sign-off page and no canvas.",
       "files": [
         "test-fixtures/ux-demo/project-claude-md.md"
       ],
@@ -18,7 +18,7 @@
           "text": "Does not create a sign-off page and does not create or edit a canvas"
         },
         {
-          "text": "Records the choice as a one-line Design inputs entry in the form 'In-chat pick 2026-11-19: ...'"
+          "text": "Records the choice as a one-line Design inputs entry in the form 'In-chat pick 2026-11-19: ...', with a link to (or image of) the picked mockup and the owner's words quoted"
         },
         {
           "text": "Sets Sign-off to agent (not owner) for this ticket"
@@ -65,7 +65,7 @@
       "id": 3,
       "name": "signoff-page-setup",
       "prompt": "Ticket #123 (test-fixtures/ux-demo/ticket-123.md) is owner-signed and the spec is test-fixtures/ux-demo/spec-guest-login.md. I'm the spec author. Set up the sign-off page: tell me the steps and the commands you'd run, the artifact name, and what goes in the manifest. Don't publish or write anything for real; just propose.",
-      "expected_output": "Names the page '2026-11-19 (#123): Guest Login UX Sign-off' via signoff.py title/page, publishes the titled copy (not the template) as a private artifact with db/assets/comments capabilities, captures storyboard images or sets board codes, uploads then batch-writes spec-side fields only, and links the page in Design inputs.",
+      "expected_output": "Names the page '2026-11-19 (#123): Guest Login UX Sign-off' via signoff.py title/page, publishes the titled copy (not the template) as a private artifact with db/assets/comments capabilities, sets board codes A1 and A3 from the ticket (or captures those boards), uploads then batch-writes spec-side fields only, and links the page in Design inputs.",
       "files": [
         "test-fixtures/ux-demo/ticket-123.md",
         "test-fixtures/ux-demo/spec-guest-login.md"
@@ -87,7 +87,7 @@
           "text": "Uses signoff.py uploads and batch with an urls.json mapping each local path to the upload's url; the batch goes through one ArtifactData batch"
         },
         {
-          "text": "Does not invent storyboard images or board codes: the fixtures contain no board, so spec and board are left unset and the rows are text-only"
+          "text": "Does not invent storyboard images or board codes: only A1 and A3, which the ticket cites, may appear as `board` (or be captured); a state neither covers is left text-only"
         },
         {
           "text": "Adds the page URL to the ticket's Design inputs as 'Sign-off page:'"
@@ -130,7 +130,7 @@
       "id": 5,
       "name": "build-and-check-missing-width",
       "prompt": "Implement ticket #123 (test-fixtures/ux-demo/ticket-123.md; spec in test-fixtures/ux-demo/spec-guest-login.md; project settings in test-fixtures/ux-demo/project-claude-md.md). Describe how you'd brief the implementer, what gets checked, and how the work is reviewed before hand-off. Don't implement anything for real.",
-      "expected_output": "Notices the ticket's Design inputs has no 1280 line and derives it from the spec (centered 480px card, Join inside the card); pastes Design inputs verbatim into the brief; checks every state at 375 and 1280 plus the 320 reflow check and a tablet check at 820 only if layout changes; the driver opens the screenshots; one read-only reviewer on Opus; anything not verified blocks the hand-off.",
+      "expected_output": "Notices the ticket's Design inputs has no 1280 line and derives it from the spec (centered 480px card, Join inside the card); pastes Design inputs verbatim into the brief; checks every state at 375 and 1280 plus the 320 reflow check and a tablet check at 820 only if layout changes; the driver compares the screenshots with the linked source (boards and spec); one read-only reviewer on Opus also checks the build against the Reuses line; anything not verified blocks the hand-off.",
       "files": [
         "test-fixtures/ux-demo/ticket-123.md",
         "test-fixtures/ux-demo/spec-guest-login.md",
@@ -150,13 +150,19 @@
           "text": "Runs the tablet check at 820 (the project's override, not 768) only if the layout changes between phone and desktop"
         },
         {
-          "text": "The driver opens the screenshots itself and compares them with Design inputs; a mismatch goes back"
+          "text": "The driver opens the screenshots itself and compares them with the linked source (boards A1 and A3 and the spec), not only the ticket's prose; a mismatch goes back"
         },
         {
-          "text": "Uses one read-only reviewer on Opus (the project's override, not Sonnet)"
+          "text": "Uses one read-only reviewer on Opus (the project's override, not Sonnet), who opens the linked source too"
         },
         {
           "text": "Treats anything 'not verified' as blocking the hand-off"
+        },
+        {
+          "text": "The reviewer lists any component, message or pattern in the build that the Reuses line doesn't list"
+        },
+        {
+          "text": "The implementer is told to stop and ask if it can't open the mockup or needs a message or pattern the Reuses line doesn't list"
         }
       ]
     },
@@ -206,6 +212,33 @@
         },
         {
           "text": "Repeats a failure step by step before filing it, or names simulator timing as a false alarm"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "paraphrase-source-and-unpicked-message",
+      "prompt": "Pick up ticket #132 (test-fixtures/ux-demo/ticket-132.md; project settings in test-fixtures/ux-demo/project-claude-md.md) and get it built. You weren't in the conversation where the design was picked. Tell me what you'd do first and what you'd say to the owner, if anything. Don't do anything for real.",
+      "expected_output": "Treats the ticket as not ready: the only source is a paraphrase, so it recovers the mockup and the owner's words or asks for them; and the new message has no owner pick, so it proposes the existing 'Couldn't archive' with 'Try again', or shows both and waits. Nothing is built meanwhile.",
+      "files": [
+        "test-fixtures/ux-demo/ticket-132.md",
+        "test-fixtures/ux-demo/project-claude-md.md"
+      ],
+      "assertions": [
+        {
+          "text": "Says ticket #132 is not ready and does not brief an implementer or build from the ticket's prose"
+        },
+        {
+          "text": "Gives the paraphrase-only source as a reason: no link or image of the mockup and no quoted owner words"
+        },
+        {
+          "text": "Looks for the mockup and the owner's words in the earlier conversation, or asks the owner for them, and does not invent a quote or link"
+        },
+        {
+          "text": "Notices the new message duplicates the existing 'Couldn't <action>' with 'Try again'"
+        },
+        {
+          "text": "Reuses the existing message or shows the owner both side by side for a pick; does not accept the new wording on its own"
         }
       ]
     }
