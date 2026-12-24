@@ -13,7 +13,7 @@ Covers how a design is shown, recorded and checked. It never says how to design 
 
 ## Settings
 
-A `## UX review` section in the project's `CLAUDE.md` overrides any row. Keys: `canvas`, `older canvases`, `artifact folders`, `screenshot widths`, `reflow width`, `tablet width`, `ui paths`, `design reviewer model`, `design inputs location`.
+A `## UX review` section in the project's `CLAUDE.md` overrides any row. Keys: `canvas`, `older canvases`, `artifact folders`, `screenshot widths`, `reflow width`, `tablet width`, `ui paths`, `design reviewer model`, `design inputs location`, `new messages and patterns`.
 
 | Setting | Default |
 |---|---|
@@ -26,12 +26,13 @@ A `## UX review` section in the project's `CLAUDE.md` overrides any row. Keys: `
 | ui paths | any change to markup, components, layouts or styles |
 | design reviewer model | Sonnet |
 | design inputs location | a `## Design inputs` section in the ticket body, after "Done when" |
+| new messages and patterns | `owner`: the owner picks each one before it is built. `agent`: the agent decides and gives the reason |
 
 ## Three sizes
 
 - **Storyboard**: the change adds a new page or a new multi-step flow. Owner sign-off, and a sign-off page. Read `references/storyboard-canvas.md` to make the canvas page, and `references/signoff-page.md` to build the sign-off page and to handle the owner's Submit.
 - **Built sign-off**: the change adds a new section, card or state to an existing page, assembled from the kit's existing components. Show 1-3 inline mockups and let the owner pick one, as for in-chat; then build it, and the owner signs off on the built screenshots on a sign-off page (`references/signoff-page.md`). No canvas: gaps show up on the real build, not on a board.
-- **In-chat**: everything else. Show 1-3 inline mockups (375 and 1280 where they differ); the owner picks one. Design inputs record it in one line ("In-chat pick 2026-11-15: option B, ⋯ menu row greyed with reason below"). Agent sign-off, no sign-off page.
+- **In-chat**: everything else. Show 1-3 inline mockups (375 and 1280 where they differ); the owner picks one. Publish the picked mockup (a private artifact, or an image on the ticket), then record it in Design inputs in one line (`In-chat pick 2026-11-15: option B, <link>; owner: "B, but grey the row"`). Agent sign-off, no sign-off page.
 
 The owner can move a ticket up or down a size by saying so; `Sign-off:` records the result.
 
@@ -48,7 +49,8 @@ Every storyboard page and sign-off page is named `YYYY-MM-DD (#<ticket>): <Featu
 ```markdown
 ## Design inputs
 
-- Sources: <spec file and section>; <canvas page and board codes, or the in-chat pick>. The spec wins where they differ.
+- Sources: <spec file and section>; <link to the mockup, or its image; board codes if it is on a canvas>; <the owner's words, quoted>. The spec wins where they differ.
+- Reuses: <existing components, messages and patterns used>. New: <each one, why nothing existing fits, and the owner's pick; or "none">
 - 375 (phone): <what it shows, or "out of scope (owner, date)">
 - 1280 (desktop): <what it shows>
 - States: <empty, loading, error, denied, ...>
@@ -58,15 +60,18 @@ Every storyboard page and sign-off page is named `YYYY-MM-DD (#<ticket>): <Featu
 ```
 
 - A UI ticket touches the `ui paths`. It needs this section. If it is missing or lacks a width, derive it from the specs and boards; if you can't, the ticket is not ready.
+- Someone who wasn't in the conversation must be able to open every source. Any link or image that shows the mockup will do, and the owner's words are verbatim. With only a paraphrase, or only "in-chat pick <date>", the ticket is not ready: recover the mockup and the words from the conversation, or ask the owner.
+- Look for an existing component, message and pattern first, in the project's design system and code, and extend one before adding another. A message is the wording for a common situation (failed, saved, signed out, confirm); a pattern is a way of interacting. One feature's own labels aren't new messages.
+- Show the owner each new message or pattern beside the closest existing one. Without the owner's pick the ticket is not ready, unless `new messages and patterns` is `agent`. A new component needs only its reason.
 - Specs win over mockups.
 - A spec that leaves a decided design to a later ticket names that ticket, and that ticket's Design inputs cite the spec section.
 
 ## Build and check
 
-- Paste the ticket's Design inputs verbatim into the implementer's brief. It reads every source before writing UI, checks every listed state at both screenshot widths (no overlap, clipping or sideways scroll), saves one screenshot per width, runs the reflow check, runs the tablet check when it applies, and lists anything it could not verify.
+- Paste the ticket's Design inputs verbatim into the implementer's brief, links included. The implementer stops and asks if there is no mockup it can open, or if it needs a message or pattern the Reuses line doesn't list. It reads every source before writing UI, checks every listed state at both screenshot widths (no overlap, clipping or sideways scroll), saves one screenshot per width, runs the reflow check, runs the tablet check when it applies, and lists anything it could not verify.
 - A change to text fields, focus, page height, fixed bars, or shared button and field styles also gets a pass in the iOS Simulator: read `references/ios-check.md`.
-- The driver opens those screenshots itself and compares them with the Design inputs. A mismatch goes back.
-- One read-only reviewer on the configured model gets the screenshots and Design inputs and lists every mismatch in hierarchy, spacing, contrast, touch targets (44px) and states at both widths.
+- The driver opens those screenshots itself and compares them with the linked source, not the ticket's prose. A mismatch goes back.
+- One read-only reviewer on the configured model gets the screenshots, the diff and Design inputs, opens the linked source, and lists every mismatch in hierarchy, spacing, contrast, touch targets (44px) and states at both widths, and every component, message or pattern in the build that the Reuses line doesn't list.
 - Anything "not verified" blocks the hand-off.
 
 ## Stop watching
