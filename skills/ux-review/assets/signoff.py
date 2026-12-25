@@ -18,7 +18,8 @@
 
 Manifest: {"meta": {feature, ticket, date?, spec, canvas, board?, pr?, preview?},
            "states": [{"id", "order"?, "name"?, "check"?, "asks"?, "spec"?,
-                       "board"?, "b375"?, "b1280"?}]}
+                       "board"?, "b375"?, "b1280"?, "match"?, "diff"?}]}
+match (true or false) is the reviewer's verdict on the build against its board; false needs diff, one line.
 Re-pushing a side for docs that already exist needs versions.json: a `set` on
 an existing doc is refused. Only fields present are written, so spec side and built side never overwrite
 each other. A state value starting with /_blob/, http:// or https:// is passed through.
@@ -27,7 +28,7 @@ meta.title is derived from feature, ticket and date (default: today) whenever fe
 """
 import datetime, json, os, re, subprocess, sys, tempfile
 
-STATE_FIELDS = ["order", "name", "check", "asks", "spec", "board", "b375", "b1280"]
+STATE_FIELDS = ["order", "name", "check", "asks", "spec", "board", "b375", "b1280", "match", "diff"]
 IMAGES = ["spec", "b375", "b1280"]
 OWNER = ["ok", "note", "at"]
 
@@ -85,6 +86,10 @@ def build_writes(manifest, urls, versions):
         for f in OWNER:
             if f in s:
                 die("state %s sets owner-side field %r" % (s["id"], f))
+        if "match" in s and not isinstance(s["match"], bool):
+            die("state %s: match must be true or false" % s["id"])
+        if s.get("match") is False and not s.get("diff"):
+            die("state %s: match false needs diff, one line saying what differs" % s["id"])
         data = {}
         for f in STATE_FIELDS:
             if f in s:
@@ -171,6 +176,12 @@ def selftest():
             return subprocess.run([sys.executable, me, "batch", m, u], capture_output=True, text=True)
         r = run({"states": [{"id": "x", "ok": True}]}, {})
         assert r.returncode == 1 and "signoff: state x sets owner-side field 'ok'" in r.stderr, r
+        r = run({"states": [{"id": "x", "match": "yes"}]}, {})
+        assert r.returncode == 1 and "match must be true or false" in r.stderr, r
+        r = run({"states": [{"id": "x", "match": False}]}, {})
+        assert r.returncode == 1 and "needs diff" in r.stderr, r
+        r = run({"states": [{"id": "x", "match": False, "diff": "Button is grey."}]}, {})
+        assert r.returncode == 0 and "Button is grey." in r.stdout, r
         r = run({"states": [{"id": "x", "spec": "missing.png"}]}, {})
         assert r.returncode == 1 and "missing.png" in r.stderr, r
         r = run({"states": [{"id": "x", "spec": "a.png"}]}, {"a.png": "https://cdn.example/a"})

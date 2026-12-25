@@ -25,6 +25,9 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 dialog img{display:block;max-width:96vw;height:auto;cursor:zoom-out}
 dialog .cap{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 6px 6px 14px;background:var(--card);border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
 .empty{border:1px dashed var(--line);border-radius:6px;padding:24px 8px;text-align:center;color:var(--muted);font-size:13px}
+details.same>summary{cursor:pointer;min-height:44px;line-height:44px;font-size:17px;font-weight:600}
+details.same .states{display:grid;gap:14px;padding-top:8px}
+.diff{color:var(--fg)}
 .verdict{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .verdict label{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px}
 .verdict input[type=checkbox]{width:20px;height:20px;accent-color:var(--ok)}
@@ -52,6 +55,10 @@ const url=u=>/^https?:\/\//.test(u||"")?u:"";
 const link=(u,t)=>url(u)?`<a href="${esc(url(u))}" target="_blank" rel="noopener">${t}</a>`:"";
 const fig=(cap,src)=>`<figure><figcaption>${cap}</figcaption>${src?`<button type="button" class="zoom" data-full="${esc(src)}" data-cap="${esc(cap)}" aria-label="Enlarge ${esc(cap)}"><img src="${esc(src)}" alt="${esc(cap)}" loading="lazy"></button>`:`<div class="empty">Not yet</div>`}</figure>`;
 const board=r=>r.spec?fig("Storyboard",r.spec):`<figure><figcaption>Storyboard</figcaption><div class="empty">${r.board?(link(meta.canvas,"Board "+esc(r.board))||"Board "+esc(r.board)):"Not yet"}</div></figure>`;
+// The reviewer's match counts until the owner says otherwise.
+const isOk=r=>r.ok??r.match===true;
+const byReviewer=r=>r.ok===undefined&&r.match===true;
+let sameOpen=false;
 let note="",busy=false,can="off";
 const built=()=>rows.some(r=>r.b375||r.b1280);
 function updateSubmit(){
@@ -69,16 +76,20 @@ function render(){
   // keep unsaved notes (every row) and the focused caret across re-renders
   const kept={};document.querySelectorAll("[data-note]").forEach(t=>{if(t.value!==t.defaultValue)kept[t.dataset.note]=t.value;});
   const ae=document.activeElement,okid=ae&&ae.dataset&&ae.dataset.ok,fid=ae&&ae.dataset&&ae.dataset.note,fs=fid&&ae.selectionStart,fe=fid&&ae.selectionEnd;
-  $("list").innerHTML=rows.map(r=>`<section class="state">
-    <div><h2>${esc(r.name||r.id)}</h2><p>${esc(r.check||"")}</p>${r.asks?`<p class="asks">Open question: ${esc(r.asks)}</p>`:""}</div>
+  const section=r=>`<section class="state">
+    <div><h2>${esc(r.name||r.id)}</h2><p>${esc(r.check||"")}</p>${r.asks?`<p class="asks">Open question: ${esc(r.asks)}</p>`:""}${r.diff?`<p class="diff">Differs from its board: ${esc(r.diff)}</p>`:""}</div>
     <div class="shots">${board(r)}${fig("Built · 375",r.b375)}${fig("Built · 1280",r.b1280)}</div>
-    <div class="verdict"><label><input type="checkbox" data-ok="${esc(r.id)}" ${r.ok?"checked":""}> Matches</label>
+    <div class="verdict"><label><input type="checkbox" data-ok="${esc(r.id)}" ${isOk(r)?"checked":""}> Matches</label>
     <textarea data-note="${esc(r.id)}" maxlength="400" placeholder="What's different (optional)">${esc(r.note||"")}</textarea></div>
-  </section>`).join("");
+  </section>`;
+  const isSame=r=>r.match===true&&isOk(r);
+  const same=rows.filter(isSame),rest=rows.filter(r=>!isSame(r));
+  $("list").innerHTML=rest.map(section).join("")+(same.length?`<details class="same" ${sameOpen?"open":""}><summary>Matches its board (${same.length}): ${same.map(r=>esc(r.name||r.id)).join(", ")}</summary><div class="states">${same.map(section).join("")}</div></details>`:"");
+  const box=$("list").querySelector("details.same");if(box)box.addEventListener("toggle",()=>{sameOpen=box.open;});
   document.querySelectorAll("[data-note]").forEach(t=>{if(t.dataset.note in kept)t.value=kept[t.dataset.note];});
   if(fid){const t=document.querySelector(`[data-note="${CSS.escape(fid)}"]`);if(t){t.focus();t.setSelectionRange(Math.min(fs,t.value.length),Math.min(fe,t.value.length));}}
   if(okid){const c=document.querySelector(`[data-ok="${CSS.escape(okid)}"]`);if(c)c.focus();}
-  const n=rows.filter(r=>r.ok).length;$("count").textContent=`${n} of ${rows.length} match`;
+  const n=rows.filter(isOk).length;$("count").textContent=`${n} of ${rows.length} match`;
   updateSubmit();
 }
 document.addEventListener("click",e=>{const z=e.target.closest&&e.target.closest(".zoom");if(!z)return;$("lbimg").src=z.dataset.full;$("lbimg").alt=z.dataset.cap;$("lbcap").textContent=z.dataset.cap;$("lb").showModal();});
@@ -99,8 +110,8 @@ $("submit").addEventListener("click",async()=>{
   busy=true;updateSubmit();
   try{
     document.querySelectorAll("[data-note]").forEach(t=>{const r=rows.find(x=>x.id===t.dataset.note);if(r)r.note=t.value.trim();});
-    const n=rows.filter(r=>r.ok).length;
-    const text=`Sign-off submitted: ${n}/${rows.length} match.\n`+rows.map(r=>`${r.ok?"✓":"✗"} ${r.name||r.id}${r.note?": "+r.note:""}`).join("\n");
+    const n=rows.filter(isOk).length;
+    const text=`Sign-off submitted: ${n}/${rows.length} match.\n`+rows.map(r=>`${isOk(r)?"✓":"✗"} ${r.name||r.id}${byReviewer(r)?" (reviewer's check)":""}${r.note?": "+r.note:""}`).join("\n");
     const anchor=await comments.anchorFor($("submit"));
     let c="off";try{c=await comments.canSendToClaude()}catch(e){}
     const fb="no agent was woken; the next run will read it.";

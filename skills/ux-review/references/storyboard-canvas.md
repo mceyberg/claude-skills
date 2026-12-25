@@ -10,3 +10,4 @@
 - **Sticky** at the end of each row: orange while the owner picks (what to pick), green once chosen (decisions and the tickets they went to), gray when a later round supersedes it.
 - Every row with an option that changes layout includes 375 boards.
 - New board files go in `project/<page-id>/`.
+- Boards come from the project's `boards` command where there is one: publish its files from disk at the size it prints, and never edit a published board by hand. Change the source and run it again.
