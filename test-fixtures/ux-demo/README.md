@@ -6,7 +6,7 @@ Today in every eval is **2026-11-19**. The project is "Ledger Web".
 
 | File | What it is |
 |---|---|
-| `project-claude-md.md` | the project's `## UX review` section (overrides two defaults; no canvas yet) |
+| `project-claude-md.md` | the project's `## UX review` section (overrides two defaults, names a rules page and a boards command; no canvas yet) |
 | `spec-guest-login.md` | the spec for a new Guest Login screen |
 | `ticket-123.md` | UI ticket #123 for it, with **Design inputs missing the 1280 line** |
 | `ticket-132.md` | UI ticket #132, with **a paraphrase as its only source** and **a new message nobody picked** |

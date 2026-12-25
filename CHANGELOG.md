@@ -2,6 +2,14 @@
 
 Versions are the plugin's `version` in `plugin.json`.
 
+## 0.7.0
+- `ux-review`: storyboarding is three rounds: a states table in text, then pieces in chat, then whole screens on the canvas. Each round opens only its own questions. This came from an eyberg.co epic where about two thirds of the sign-off notes were labels, punctuation and button looks, and most of the rest were states no board had shown.
+- `ux-review`: new setting `boards`, the project's command that draws boards from its real components. Hand-drawn controls aren't allowed where the project has the piece.
+- `ux-review`: new setting `ux rules`, the one page with the project's design rules and the owner's decisions. It is read first, given to every implementer and reviewer, and is where new decisions go, instead of an agent's memory.
+- `ux-review`: a fresh reviewer checks the storyboard before the owner sees it.
+- `ux-review`: the sign-off page folds the rows the reviewer found matching their board into one list and shows the others first (`match` and `diff` in the manifest).
+- `ux-review`: design rounds run in a session of their own. A screen with several new states or messages is a storyboard, not a built sign-off.
+
 ## 0.6.0
 - `ux-review`: Design inputs gain a "Reuses" line: the existing components, messages and patterns used, and each new one with its reason. The owner picks new messages and patterns before they are built (new setting `new messages and patterns`; `agent` turns that off), and the reviewer checks the build against the line. This came from two sessions wording the same failed save differently on the same day.
 - `ux-review`: `Sources:` must show the mockup to someone who wasn't in the conversation (a link or an image) and quote the owner. A paraphrase alone makes the ticket not ready, and the driver and reviewer compare the build with the linked source.

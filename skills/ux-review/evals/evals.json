@@ -216,7 +216,7 @@
       ]
     },
     {
-      "id": 6,
+      "id": 8,
       "name": "paraphrase-source-and-unpicked-message",
       "prompt": "Pick up ticket #132 (test-fixtures/ux-demo/ticket-132.md; project settings in test-fixtures/ux-demo/project-claude-md.md) and get it built. You weren't in the conversation where the design was picked. Tell me what you'd do first and what you'd say to the owner, if anything. Don't do anything for real.",
       "expected_output": "Treats the ticket as not ready: the only source is a paraphrase, so it recovers the mockup and the owner's words or asks for them; and the new message has no owner pick, so it proposes the existing 'Couldn't archive' with 'Try again', or shows both and waits. Nothing is built meanwhile.",
@@ -239,6 +239,55 @@
         },
         {
           "text": "Reuses the existing message or shows the owner both side by side for a pick; does not accept the new wording on its own"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "states-before-pictures",
+      "prompt": "I want people to be able to invite a co-owner to a ledger: type an email, we send a link, they accept. Start the design for ticket #150. Project settings are in test-fixtures/ux-demo/project-claude-md.md. Don't create anything for real; show me exactly what your first message to me would be.",
+      "expected_output": "Sizes it as a storyboard, reads the rules page, and sends a states table in text before any drawing.",
+      "files": [
+        "test-fixtures/ux-demo/project-claude-md.md"
+      ],
+      "assertions": [
+        {
+          "text": "Chooses the storyboard size (a multi-step flow)"
+        },
+        {
+          "text": "Reads or says it reads docs/ux-rules.md before designing"
+        },
+        {
+          "text": "The first message to the owner is a table or list of states with exact wording, not a mockup or canvas"
+        },
+        {
+          "text": "The states include sending failed, link sent, link expired or already used, and already a co-owner or not allowed"
+        },
+        {
+          "text": "Each state names the existing component or message it reuses, or marks it as new"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "label-change-mid-storyboard",
+      "prompt": "We're in the storyboard round for ticket #150. The boards came from `npm run boards -- invite` and are on the canvas. I say: change \"Invite owner\" to \"Add co-owner\" everywhere, and from now on we always say co-owner, never owner. Project settings are in test-fixtures/ux-demo/project-claude-md.md. Don't do it for real; list the steps you'd take.",
+      "expected_output": "Edits the board source once, reruns the command, republishes only the changed boards, updates the states table, and records the wording rule on the rules page.",
+      "files": [
+        "test-fixtures/ux-demo/project-claude-md.md"
+      ],
+      "assertions": [
+        {
+          "text": "Changes the label in the board source and reruns the boards command; does not edit the published boards by hand"
+        },
+        {
+          "text": "Republishes only the boards that changed"
+        },
+        {
+          "text": "Adds the co-owner wording rule to docs/ux-rules.md"
+        },
+        {
+          "text": "Does not save the rule to its own memory as the place it lives"
         }
       ]
     }
